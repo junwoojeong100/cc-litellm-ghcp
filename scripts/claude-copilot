@@ -48,4 +48,11 @@ export CLAUDE_CODE_MAX_CONTEXT_TOKENS=200000
 export CLAUDE_CODE_AUTO_COMPACT_WINDOW=180000
 export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
 
-exec "$BIN" "${SETTINGS[@]}" --permission-mode default "$@"
+# 설정 폴더를 분리했는데 홈 폴더(~)에서 실행하면, ~/.claude/settings.json 이 "프로젝트 설정"으로 읽혀 위의 주소 · 키를 덮어씁니다.
+# 그 경우에만 프로젝트 설정을 읽지 않게 합니다 (다른 폴더의 .claude/settings.json 은 그대로 적용됩니다)
+SRC=()
+if [ "${CLAUDE_CONFIG_DIR:-$HOME/.claude}" != "$HOME/.claude" ] && [ "$(pwd -P)" = "$(cd "$HOME" && pwd -P)" ]; then
+  SRC=(--setting-sources user)
+fi
+
+exec "$BIN" "${SETTINGS[@]}" "${SRC[@]}" --permission-mode default "$@"
