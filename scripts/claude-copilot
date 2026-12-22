@@ -44,6 +44,8 @@ if [ -n "$DEFAULT" ]; then
 fi
 # 입력 한도(Copilot 의 max_prompt_tokens)는 계정 · 모델마다 다릅니다. 쓰는 모델 중 가장 작은 쪽(예: 200K)에 맞춥니다
 export CLAUDE_CODE_MAX_CONTEXT_TOKENS=200000
+# 긴 대화도 그 한도를 넘기 전에 자동으로 압축되도록 조금 낮게 잡습니다(최소 100000)
+export CLAUDE_CODE_AUTO_COMPACT_WINDOW=180000
 export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
 
 exec "$BIN" "${SETTINGS[@]}" --permission-mode default "$@"
