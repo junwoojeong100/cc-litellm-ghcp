@@ -1,0 +1,21 @@
+#!/bin/bash
+# claude-copilot — Claude Code 를 내 LiteLLM → GitHub Copilot 으로 실행합니다.
+# 프록시가 꺼져 있으면 먼저 켭니다. 추가 인자는 claude 에 그대로 전달됩니다.
+DIR="${LITELLM_DIR:-$HOME/litellm}"
+# 버전 · 도움말은 프록시 없이 바로 실행
+case "${1:-}" in --version|-v|--help|-h) exec "${CLAUDE_BIN:-$HOME/.local/bin/claude}" "$@" ;; esac
+"$DIR/litellm-up" >/dev/null || exit 1
+set -a; . "$DIR/.env"; set +a
+
+export ANTHROPIC_BASE_URL="http://127.0.0.1:${LITELLM_PORT:-4000}"
+export ANTHROPIC_AUTH_TOKEN="$LITELLM_MASTER_KEY"
+export ANTHROPIC_MODEL=claude-copilot-sonnet
+export ANTHROPIC_DEFAULT_SONNET_MODEL=claude-copilot-sonnet
+export ANTHROPIC_DEFAULT_OPUS_MODEL=claude-copilot-sonnet
+export ANTHROPIC_DEFAULT_HAIKU_MODEL=claude-copilot-haiku
+export CLAUDE_CODE_MAX_CONTEXT_TOKENS=1000000
+export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
+# 이미 다른 계정 · 게이트웨이로 Claude Code 를 쓰고 있다면 설정 폴더를 분리하세요 (아래 줄의 # 를 지웁니다)
+# export CLAUDE_CONFIG_DIR="$HOME/.claude-copilot"
+
+exec "${CLAUDE_BIN:-$HOME/.local/bin/claude}" --permission-mode default "$@"

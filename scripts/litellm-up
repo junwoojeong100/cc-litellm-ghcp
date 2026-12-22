@@ -1,0 +1,27 @@
+#!/bin/bash
+# litellm-up — LiteLLM 프록시를 백그라운드로 켭니다. 이미 켜져 있으면 그대로 둡니다.
+DIR="${LITELLM_DIR:-$HOME/litellm}"
+cd "$DIR" || exit 1
+set -a; . ./.env; set +a
+PORT="${LITELLM_PORT:-4000}"
+BIN="${LITELLM_BIN:-$HOME/.local/bin/litellm}"
+alive() { curl -fs -m 2 "http://127.0.0.1:$PORT/health/liveliness" >/dev/null 2>&1; }
+
+if alive; then echo "LiteLLM 이미 실행 중 (127.0.0.1:$PORT)"; exit 0; fi
+if lsof -nP -iTCP:"$PORT" -sTCP:LISTEN >/dev/null 2>&1; then
+  echo "포트 $PORT 을 다른 프로그램이 쓰고 있습니다. 확인: lsof -nP -iTCP:$PORT -sTCP:LISTEN" >&2
+  echo "→ $DIR/.env 에 LITELLM_PORT=4100 처럼 다른 포트를 적어 주세요." >&2
+  exit 1
+fi
+
+nohup "$BIN" --config config.yaml --host 127.0.0.1 --port "$PORT" >> litellm.log 2>&1 &
+echo $! > litellm.pid
+for _ in $(seq 1 90); do
+  if alive; then echo "LiteLLM 시작됨 (127.0.0.1:$PORT, pid $(cat litellm.pid))"; exit 0; fi
+  if ! kill -0 "$(cat litellm.pid)" 2>/dev/null; then
+    echo "시작 실패 — 로그 마지막 줄:" >&2; tail -n 15 litellm.log >&2; exit 1
+  fi
+  sleep 1
+done
+kill "$(cat litellm.pid)" 2>/dev/null; rm -f litellm.pid
+echo "시간 초과 — $DIR/litellm.log 를 확인하세요" >&2; exit 1

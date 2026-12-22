@@ -1,0 +1,12 @@
+#!/bin/bash
+# litellm-down — litellm-up 으로 켠 프록시를 끕니다.
+DIR="${LITELLM_DIR:-$HOME/litellm}"
+cd "$DIR" || exit 1
+if [ -f litellm.pid ] && kill -0 "$(cat litellm.pid)" 2>/dev/null; then
+  PID="$(cat litellm.pid)"; kill "$PID"
+  for _ in $(seq 1 30); do kill -0 "$PID" 2>/dev/null || break; sleep 0.5; done
+  rm -f litellm.pid; echo "LiteLLM 중지"
+else
+  rm -f litellm.pid
+  echo "litellm-up 으로 켠 프록시가 없습니다"
+fi

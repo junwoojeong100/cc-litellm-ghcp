@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>처음부터 Claude Code + LiteLLM + GitHub Copilot — 설치부터 사용까지 (macOS)</title>
+<meta name="description" content="아무것도 없는 Mac 에서 Claude Code · uv · LiteLLM 을 설치하고 GitHub Copilot 모델을 연결해 Claude Code 로 쓰기까지. 실제 실행 화면 캡처와 녹화 영상이 있는 따라 하기 가이드.">
+<style>
+:root{
+  --bg:#0b1118; --bg2:#0f1721; --panel:#121b26; --panel2:#172231; --line:#263444; --line2:#33465d;
+  --text:#e8eff5; --muted:#a8b7c4; --dim:#7f8fa0;
+  --green:#3fcf8e; --green-d:#1f9d62; --blue:#7cc4ff; --amber:#ffc24d; --red:#ff8b8b; --violet:#b9a7ff;
+  --radius:14px; --shadow:0 10px 30px rgba(0,0,0,.35);
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:74px}
+body{margin:0;background:radial-gradient(1100px 520px at 8% -5%,#11313a 0,transparent 60%),radial-gradient(900px 480px at 100% 0,#1d2450 0,transparent 55%),var(--bg);color:var(--text);font:16px/1.7 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-underline-offset:3px}
+a:hover{color:#b6e0ff}
+code{font-family:var(--mono);font-size:.9em;background:#0c141d;border:1px solid var(--line);border-radius:6px;padding:.08em .38em;color:#bdecd5}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+h1,h2,h3{line-height:1.25;margin:0}
+p{margin:.55em 0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+/* top nav */
+.topnav{position:sticky;top:0;z-index:30;background:rgba(11,17,24,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topnav .wrap{display:flex;gap:6px;align-items:center;overflow-x:auto;padding-top:9px;padding-bottom:9px;scrollbar-width:thin}
+.topnav a{flex:0 0 auto;color:var(--muted);text-decoration:none;font-size:14px;padding:5px 11px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+.topnav a:hover{color:var(--text);border-color:var(--line2)}
+.topnav a.on{color:#06140d;background:var(--green);font-weight:700}
+.topnav .brand{font-weight:800;color:var(--text);margin-right:8px;flex:0 0 auto;white-space:nowrap}
+
+/* hero */
+.hero{padding-top:54px;padding-bottom:26px}
+.eyebrow{display:inline-block;font-size:13px;font-weight:700;color:#a9f2d0;border:1px solid #2d6a56;background:#0f2a24;border-radius:999px;padding:5px 13px}
+h1{font-size:clamp(32px,5.6vw,58px);letter-spacing:-.035em;margin:18px 0 12px}
+h1 em{font-style:normal;background:linear-gradient(90deg,#5ff0b0,#7cc4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{max-width:860px;font-size:18px;color:#c9d6e0}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 6px}
+.badge{font-size:13px;border:1px solid var(--line2);border-radius:999px;padding:5px 12px;color:var(--muted);background:rgba(18,27,38,.7)}
+.badge b{color:var(--text)}
+.badge.g{border-color:#2d6a56;color:#a9f2d0}
+.badge.y{border-color:#6b5a22;color:#f3d98a}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:10px;padding:11px 18px;font-weight:800;text-decoration:none;border:1px solid var(--line2);color:var(--text);background:var(--panel)}
+.btn.primary{background:var(--green);border-color:var(--green);color:#04120b}
+.btn:hover{filter:brightness(1.1)}
+
+/* layout */
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:36px;margin-top:18px}
+@media(min-width:1060px){.layout{grid-template-columns:218px minmax(0,1fr)}}
+aside.toc{display:none}
+@media(min-width:1060px){aside.toc{display:block;position:sticky;top:78px;align-self:start;max-height:calc(100vh - 100px);overflow:auto;font-size:14px}}
+aside.toc h4{margin:0 0 8px;font-size:12px;letter-spacing:.08em;color:var(--dim);text-transform:uppercase}
+aside.toc a{display:block;color:var(--muted);text-decoration:none;padding:5px 10px;border-left:2px solid var(--line);margin-left:2px}
+aside.toc a:hover{color:var(--text)}
+aside.toc a.on{color:var(--text);border-left-color:var(--green);background:linear-gradient(90deg,rgba(63,207,142,.12),transparent)}
+aside.toc .grp{margin:14px 0 6px;font-size:12px;color:var(--dim);letter-spacing:.06em}
+
+/* sections */
+section{scroll-margin-top:74px}
+.sec{margin:34px 0}
+.sec>h2{font-size:clamp(24px,3.2vw,32px);margin-bottom:10px;letter-spacing:-.02em}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+
+/* video */
+.video{margin:16px 0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#000;box-shadow:var(--shadow)}
+.video video{display:block;width:100%;aspect-ratio:1280/752;background:#000}
+.chapters{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(218px,100%),1fr));gap:8px;margin:12px 0}
+.chapters button{all:unset;cursor:pointer;box-sizing:border-box;display:flex;gap:9px;align-items:center;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:14px;color:var(--muted)}
+.chapters button:hover{border-color:var(--line2);color:var(--text)}
+.chapters button.on{border-color:var(--green);color:var(--text);background:#0f2a24}
+.chapters .st{flex:0 0 auto;font-size:12px;font-weight:800;color:#04120b;background:var(--green);border-radius:999px;padding:1px 9px}
+.chapters .t{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--dim)}
+.legend{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));margin-top:10px}
+.legend div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel);font-size:14px;color:var(--muted)}
+.legend b{color:var(--text)}
+
+/* flow diagram */
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:18px 0}
+.flow .box{position:relative;background:var(--panel);border:1px solid var(--line2);border-radius:12px;padding:14px 12px;min-height:116px}
+.flow .box:not(:last-child)::after{content:"→";position:absolute;right:-14px;top:42%;font-size:22px;color:var(--green);z-index:2}
+.flow b{display:block;color:var(--green);font-size:14px}
+.flow span{display:block;color:var(--muted);font-size:13px;line-height:1.5;margin-top:4px}
+.flow code{font-size:12px}
+@media(max-width:820px){.flow{grid-template-columns:1fr}.flow .box:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-20px}}
+
+/* checklist */
+.check{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:8px}
+.check li{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);font-size:15px}
+.check li::before{content:"✓";color:var(--green);font-weight:900;margin-right:9px}
+
+/* steps */
+.step{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:var(--radius);padding:24px 26px;margin:22px 0}
+.step-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:8px}
+.num{flex:0 0 42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--green);color:#04120b;font-weight:900;font-size:19px}
+.num.k{background:var(--amber)}
+.step-head h2{font-size:clamp(22px,2.8vw,28px);letter-spacing:-.02em}
+.meta{margin:2px 0 0;font-size:13px;color:var(--dim)}
+.meta b{color:var(--muted);font-weight:600}
+.goal{margin:6px 0 14px;color:#cfdbe5}
+.where{display:inline-block;font-size:12px;font-weight:800;color:#04120b;background:var(--blue);border-radius:6px;padding:1px 8px;margin-right:6px}
+
+/* code */
+.code{position:relative;margin:12px 0;border:1px solid var(--line2);border-radius:12px;background:#070c12;overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 8px 6px 14px;border-bottom:1px solid var(--line);background:#0b121a;font-size:12.5px;color:var(--dim)}
+.code-head b{color:var(--blue);font-weight:700}
+.copy{all:unset;cursor:pointer;font-size:12px;font-weight:700;color:var(--muted);border:1px solid var(--line2);border-radius:7px;padding:3px 10px;background:var(--panel)}
+.copy:hover{color:var(--text);border-color:var(--green)}
+.copy.done{color:#04120b;background:var(--green);border-color:var(--green)}
+pre{margin:0;padding:14px 16px;overflow-x:auto;font:13.5px/1.6 var(--mono);color:#e3ecf3;white-space:pre}
+
+/* figures */
+figure.shot{margin:16px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#070c12}
+figure.shot a.zoom{display:block;cursor:zoom-in;line-height:0}
+figure.shot img{display:block;width:100%;height:auto}
+figcaption{padding:11px 14px 12px;font-size:14px;color:var(--muted);background:var(--panel);border-top:1px solid var(--line)}
+figcaption b.t{color:var(--text)}
+figcaption ol{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:3px}
+figcaption li{position:relative;padding-left:30px;color:#c8d5df}
+i.n{font-style:normal;display:inline-grid;place-items:center;width:21px;height:21px;border-radius:50%;background:#ffbe3c;color:#1b1400;font-weight:900;font-size:12px;position:absolute;left:0;top:2px}
+p i.n,li>i.n.inl,td i.n{position:static}
+.grid3{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))}
+.grid3 figure.shot{margin:0}
+.grid2{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr))}
+.grid2 figure.shot{margin:0}
+
+/* callouts */
+.note,.warn,.ok,.bad{border-radius:11px;padding:12px 15px;margin:14px 0;font-size:15px;border:1px solid}
+.note{background:#0e2133;border-color:#27506f;color:#cfe6f7}
+.warn{background:#2a2108;border-color:#7a6320;color:#f4e3ad}
+.ok{background:#0d2a1f;border-color:#216447;color:#c4f1dc}
+.bad{background:#2b1414;border-color:#7a2b2b;color:#f6caca}
+.note b,.warn b,.ok b,.bad b{color:#fff}
+
+/* tables */
+.tbl{width:100%;border-collapse:collapse;font-size:14.5px;margin:12px 0}
+.tbl th,.tbl td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+.tbl th{background:var(--panel2);color:var(--muted);font-weight:700}
+.tbl td:first-child{white-space:nowrap}
+.tblwrap{overflow-x:auto}
+details{border:1px solid var(--line);border-radius:12px;background:var(--panel);margin:10px 0;padding:0 16px}
+details>summary{cursor:pointer;padding:13px 0;font-weight:700;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"＋";color:var(--green);margin-right:9px;font-weight:900}
+details[open]>summary::before{content:"－"}
+details[open]{padding-bottom:12px}
+ul.tight{margin:.4em 0;padding-left:1.2em}
+ul.tight li{margin:.25em 0}
+footer{margin:50px 0 60px;padding-top:22px;border-top:1px solid var(--line);color:var(--dim);font-size:13.5px}
+
+/* lightbox */
+#lb{position:fixed;inset:0;z-index:100;background:rgba(4,8,12,.94);display:none;overflow:auto;padding:30px;cursor:zoom-out}
+#lb.open{display:block}
+#lb img{display:block;margin:0 auto;max-width:none;width:min(1400px,100%);height:auto;border-radius:8px}
+#lb .hint{position:fixed;top:12px;right:18px;color:var(--muted);font-size:13px}
+
+@media print{
+  body{background:#fff;color:#111}
+  .topnav,aside.toc,.video,.chapters,.copy,.cta,.legend{display:none!important}
+  .card,.step,.code,figure.shot,.note,.warn,.ok,.bad{break-inside:avoid;background:#fff!important;color:#111!important;border-color:#bbb!important}
+  pre{white-space:pre-wrap;color:#111}
+  code,.code-head,figcaption{color:#111!important;background:#f3f3f3!important}
+}
+</style>
+</head>
+<body id="top">
+
+<nav class="topnav" aria-label="단계">
+  <div class="wrap">
+    <span class="brand">처음부터</span>
+    <a href="#video">영상</a>
+    <a href="#s0">시작</a>
+    <a href="#s1">1 Claude Code</a>
+    <a href="#s2">2 LiteLLM</a>
+    <a href="#s3">3 모델 설정</a>
+    <a href="#s4">4 Copilot 로그인</a>
+    <a href="#s5">5 프록시</a>
+    <a href="#s6">6 연결 확인</a>
+    <a href="#s7">7 Claude Code</a>
+    <a href="#s8">8 모델 바꾸기</a>
+    <a href="#reuse">다시 쓰기</a>
+    <a href="#trouble">문제 해결</a>
+  </div>
+</nav>
+
+<header class="wrap hero">
+  <span class="eyebrow">처음부터 따라 하기 · macOS · 실제 실행 화면 31장 + 녹화</span>
+  <h1><em>Claude Code</em> + LiteLLM<br>+ GitHub Copilot</h1>
+  <p class="lead">아무것도 설치돼 있지 않은 Mac 에서 시작합니다. <b>Claude Code 설치 → LiteLLM 설치 → GitHub Copilot 모델 연결 → Claude Code 로 실제 사용</b>까지, 모든 단계를 <b>실제로 실행한 터미널 화면</b>과 <b>녹화 영상</b>으로 보여 줍니다.</p>
+  <div class="badges">
+    <span class="badge g"><b>빈 환경에서 끝까지 실행해 확인</b> · 2026-12-22</span>
+    <span class="badge g">기존 Claude Code 2.1.331 이 있는 Mac 에서도 확인</span>
+    <span class="badge">Claude Code <b>2.1.354</b></span>
+    <span class="badge">LiteLLM <b>1.113.4</b></span>
+    <span class="badge">uv <b>0.14.0</b></span>
+    <span class="badge">소요 <b>약 15분</b></span>
+    <span class="badge y">로컬 1인용 구성 (127.0.0.1)</span>
+  </div>
+  <div class="cta">
+    <a class="btn primary" href="#video">▶ 녹화 영상 보기</a>
+    <a class="btn" href="#s1">STEP 1 부터 시작</a>
+    <a class="btn" href="guide-litellm-copilot.html">팀 · 운영 구성은 상세 가이드 →</a>
+  </div>
+</header>
+
+<main class="wrap">
+<div class="layout">
+
+<aside class="toc" aria-label="목차">
+  <h4>이 페이지</h4>
+  <a href="#video">녹화 영상</a>
+  <a href="#overview">전체 그림 · 준비물</a>
+  <div class="grp">따라 하기</div>
+  <a href="#s0">0 · 빈 상태 확인</a>
+  <a href="#s1">1 · Claude Code 설치</a>
+  <a href="#s2">2 · uv · LiteLLM 설치</a>
+  <a href="#s3">3 · 폴더 · 모델 설정</a>
+  <a href="#s4">4 · Copilot 로그인</a>
+  <a href="#s5">5 · 프록시 실행</a>
+  <a href="#s6">6 · API 로 확인</a>
+  <a href="#s7">7 · Claude Code 사용</a>
+  <a href="#s8">8 · 다른 모델로</a>
+  <div class="grp">그다음</div>
+  <a href="#reuse">다시 쓰기 (한 줄 실행)</a>
+  <a href="#models">모델 더 추가하기</a>
+  <a href="#trouble">문제 해결</a>
+  <a href="#cleanup">정리 · 삭제</a>
+  <a href="#notes">약관 · 확인 환경</a>
+</aside>
+
+<div class="content">
+
+<!-- ============================ VIDEO ============================ -->
+<section class="sec" id="video">
+  <h2>녹화 영상 — 처음부터 끝까지 <span class="badge g" style="font-size:13px;vertical-align:middle">약 5분 · 소리 없음</span></h2>
+  <p class="muted">이 페이지의 모든 명령을 <b>빈 홈 폴더 · 최소 PATH</b> 의 새 환경에서 그대로 실행한 기록입니다. 아래 장면 버튼을 누르면 그 단계부터 재생됩니다. 영상은 흐름을 보여 주는 용도이고, 명령과 값은 아래 본문을 따르세요.</p>
+  <div class="video">
+    <video id="vid" controls preload="metadata" playsinline poster="assets/from-zero/poster.jpg">
+      <source src="assets/from-zero/guide-from-zero.mp4" type="video/mp4">
+      이 브라우저는 MP4 재생을 지원하지 않습니다. <a href="assets/from-zero/guide-from-zero.mp4">영상 파일 열기</a>
+    </video>
+  </div>
+  <div class="chapters" id="chapters" aria-label="장면 바로가기"></div>
+  <div class="legend">
+    <div><b>두 개의 터미널 탭</b><br>화면 위쪽 <code>0 Terminal 1</code> · <code>1 Terminal 2</code> 가 터미널 탭입니다. 프록시는 터미널 1, 나머지 명령은 터미널 2 에서 실행합니다.</div>
+    <div><b>빨리 감기 배지</b><br>설치처럼 기다리는 구간은 줄여서 보여 주고, 화면 오른쪽 위에 <b>실제 소요 시간</b>을 적었습니다.</div>
+    <div><b>STEP 4 는 카드로 대체</b><br>브라우저에서 계정을 승인하는 단계는 보안상 녹화하지 않았습니다. 미리 승인해 둔 토큰으로 이어가며, 같은 명령의 실제 화면은 STEP 4 캡처에 있습니다.</div>
+    <div><b>화면 속 경로</b><br><code>/Users/Shared/demo</code> 는 녹화용 임시 홈 폴더입니다. 여러분 Mac 에서는 <code>/Users/&lt;내 계정&gt;</code> 이고, 프롬프트에는 <code>~</code> 로 보입니다.</div>
+  </div>
+</section>
+
+<!-- ============================ OVERVIEW ============================ -->
+<section class="sec" id="overview">
+  <h2>무엇을 만드나요</h2>
+  <p class="muted">Claude Code 가 <b>내 Mac 의 LiteLLM</b> 에 요청을 보내고, LiteLLM 이 <b>내 GitHub Copilot 계정</b>으로 Copilot 모델(Claude · GPT)을 호출합니다. Anthropic 계정이나 API 키가 필요 없습니다.</p>
+  <div class="flow" role="img" aria-label="요청 흐름: Claude Code, LiteLLM, GitHub Copilot, 모델, 응답">
+    <div class="box"><b>① Claude Code</b><span>터미널에서 <code>claude</code> 실행<br>Anthropic Messages 형식으로 요청</span></div>
+    <div class="box"><b>② LiteLLM 프록시</b><span><code>127.0.0.1:4000</code><br>별칭 → Copilot 모델 연결 · 마스터 키 확인</span></div>
+    <div class="box"><b>③ GitHub Copilot</b><span>로그인 토큰으로 호출<br><code>github_copilot/…</code> 모델</span></div>
+    <div class="box"><b>④ 모델</b><span>Claude Sonnet · Haiku<br>GPT 등 계정에서 허용된 모델</span></div>
+    <div class="box"><b>⑤ 응답</b><span>같은 경로로 되돌아와<br>Claude Code 화면에 표시</span></div>
+  </div>
+  <div class="card">
+    <b>준비물</b>
+    <ul class="check">
+      <li>Mac (macOS 13 이상) · 터미널 앱 · 인터넷</li>
+      <li>GitHub Copilot 이용 권한이 있는 GitHub 계정</li>
+      <li>Python · Homebrew · Git · Node.js 는 <b>필요 없음</b></li>
+      <li>약 15분 (설치 대기 시간 포함)</li>
+    </ul>
+    <p class="small muted" style="margin-top:12px">이 가이드는 <b>내 Mac 에서 혼자 쓰는 로컬 구성</b>입니다. LiteLLM 을 <code>127.0.0.1</code> 에만 열고, 데이터베이스와 가상 키는 쓰지 않습니다. 팀 공용 서버 · 사람별 키 · 비용 집계가 필요하면 <a href="guide-litellm-copilot.html">상세 가이드</a>를 보세요.</p>
+  </div>
+</section>
+
+<!-- ============================ STEP 0 ============================ -->
+<section class="step" id="s0">
+  <div class="step-head"><span class="num k">0</span><div><h2>시작 상태 확인</h2><p class="meta">⏱ 1분 · <b>터미널 앱 열기</b> (Spotlight <code>⌘Space</code> → “터미널”)</p></div></div>
+  <p class="goal">정말 아무것도 없는 상태인지 확인합니다. 이미 설치돼 있는 항목은 해당 STEP 을 건너뛰어도 됩니다.</p>
+  <div class="code"><div class="code-head"><b>터미널 1</b><button class="copy">복사</button></div><pre><code>sw_vers -productVersion
+claude --version
+uv --version
+litellm --version</code></pre></div>
+  <figure class="shot">
+    <a class="zoom" href="assets/from-zero/shots/s00_empty.png"><img src="assets/from-zero/shots/s00_empty.png" width="1249" height="262" loading="lazy" alt="새 터미널에서 sw_vers 는 27.3 을 출력하고 claude, uv, litellm 은 모두 command not found 로 나온다"></a>
+    <figcaption><b class="t">그림 0. 설치 전 상태</b>
+      <ol><li><i class="n">1</i>세 줄 모두 <code>command not found</code> → 아직 아무것도 없는 상태입니다.</li></ol></figcaption>
+  </figure>
+  <div class="note"><b>이미 Claude Code 가 있는데 동작이 다르다면?</b> <code>type -a claude</code> 로 어떤 <code>claude</code> 가 실행되는지 확인하세요. 별칭이나 래퍼 스크립트가 앞에 있을 수 있습니다. 다른 게이트웨이를 쓰고 있다면 <a href="#reuse">다시 쓰기</a>의 “기존 설정과 분리”를 보세요.</div>
+</section>
+
+<!-- ============================ STEP 1 ============================ -->
+<section class="step" id="s1">
+  <div class="step-head"><span class="num">1</span><div><h2>Claude Code 설치</h2><p class="meta">⏱ 1분 · <b>터미널 1</b></p></div></div>
+  <p class="goal">공식 설치 스크립트 한 줄로 설치합니다. Node.js 는 필요 없고, <code>~/.local/bin/claude</code> 에 설치됩니다.</p>
+  <div class="code"><div class="code-head"><b>터미널 1</b><button class="copy">복사</button></div><pre><code>curl -fsSL https://claude.ai/install.sh | bash</code></pre></div>
+  <figure class="shot">
+    <a class="zoom" href="assets/from-zero/shots/s01_claude_installed.png"><img src="assets/from-zero/shots/s01_claude_installed.png" width="1249" height="527" loading="lazy" alt="Claude Code 설치 스크립트가 끝난 화면. Version 2.1.354, Location ~/.local/bin/claude, PATH 설정 안내 명령이 보인다"></a>
+    <figcaption><b class="t">그림 1. 설치 완료</b>
+      <ol><li><i class="n">1</i>설치된 버전과 위치(<code>~/.local/bin/claude</code>)</li><li><i class="n">2</i>새 Mac 은 <code>~/.local/bin</code> 이 PATH 에 없어서 안내 명령이 함께 나옵니다. 이 명령을 그대로 실행합니다.</li></ol></figcaption>
+  </figure>
+  <div class="code"><div class="code-head"><b>터미널 1</b><button class="copy">복사</button></div><pre><code>echo 'export PATH="$HOME/.local/bin:$PATH"' &gt;&gt; ~/.zshrc &amp;&amp; source ~/.zshrc
+claude --version</code></pre></div>
+  <figure class="shot">
+    <a class="zoom" href="assets/from-zero/shots/s02_claude_version.png"><img src="assets/from-zero/shots/s02_claude_version.png" width="1249" height="594" loading="lazy" alt="PATH 를 설정한 뒤 claude --version 이 2.1.354 (Claude Code) 를 출력한다"></a>
+    <figcaption><b class="t">그림 2. 설치 확인</b>
+      <ol><li><i class="n">1</i><code>2.1.354 (Claude Code)</code> 처럼 버전이 나오면 성공입니다.</li></ol></figcaption>
+  </figure>
+  <div class="warn"><b>아직 <code>claude</code> 를 실행하지 마세요.</b> 지금 실행하면 Claude 계정 로그인을 요구합니다. 이 가이드는 LiteLLM 을 거치므로 <a href="#s7">STEP 7</a> 에서 처음 실행합니다.</div>
+</section>
+
+<!-- ============================ STEP 2 ============================ -->
+<section class="step" id="s2">
+  <div class="step-head"><span class="num">2</span><div><h2>uv 와 LiteLLM 설치</h2><p class="meta">⏱ 2분 (첫 <code>litellm --version</code> 은 20~30초) · <b>터미널 1</b></p></div></div>
+  <p class="goal"><b>uv</b> 는 파이썬 도구를 설치하는 빠른 관리자입니다. uv 가 파이썬 3.13 을 알아서 받아 오므로 Python 을 따로 설치하지 않습니다.</p>
+  <div class="code"><div class="code-head"><b>터미널 1 · uv 설치</b><button class="copy">복사</button></div><pre><code>curl -LsSf https://astral.sh/uv/install.sh | sh</code></pre></div>
+  <figure class="shot">
+    <a class="zoom" href="assets/from-zero/shots/s03_uv_installed.png"><img src="assets/from-zero/shots/s03_uv_installed.png" width="1249" height="218" loading="lazy" alt="uv 설치 스크립트가 uv 0.14.0 을 내려받아 홈 폴더의 .local/bin 에 설치하고 everything's installed 를 출력한다"></a>
+    <figcaption><b class="t">그림 3. uv 설치</b>
+      <ol><li><i class="n">1</i><code>everything's installed!</code> — <code>~/.local/bin</code> 은 STEP 1 에서 이미 PATH 에 넣었습니다.</li></ol></figcaption>
+  </figure>
+  <div class="code"><div class="code-head"><b>터미널 1 · LiteLLM 설치</b><button class="copy">복사</button></div><pre><code>uv tool install --python 3.13 'litellm[proxy]'
+litellm --version</code></pre></div>
+  <div class="bad"><b>반드시 <code>--python 3.13</code> 을 붙이세요.</b> macOS 에 기본으로 들어 있는 파이썬은 3.9 입니다(확인한 환경: 3.9.6). 옵션 없이 설치하면 uv 가 그 파이썬을 쓰면서 오류 없이 <b>옛 버전(1.83.9)</b>을 설치하고, 실행할 때 <code>TypeError</code> 가 쏟아집니다. (아래 “이렇게 보이면 실패” 그림)</div>
+  <figure class="shot">
+    <a class="zoom" href="assets/from-zero/shots/s04_litellm_installed.png"><img src="assets/from-zero/shots/s04_litellm_installed.png" width="1249" height="685" loading="lazy" alt="uv tool install 이 끝난 화면. 마지막 줄에 Installed 3 executables: lite, litellm, litellm-proxy"></a>
+    <figcaption><b class="t">그림 4. LiteLLM 설치 완료</b>
+      <ol><li><i class="n">1</i>실행 파일 3개(<code>lite</code> · <code>litellm</code> · <code>litellm-proxy</code>)가 설치됐습니다. 패키지 목록이 길게 지나가는 것은 정상입니다.</li></ol></figcaption>
+  </figure>
+  <figure class="shot">
+    <a class="zoom" href="assets/from-zero/shots/s05_litellm_version.png"><img src="assets/from-zero/shots/s05_litellm_version.png" width="1249" height="174" loading="lazy" alt="litellm --version 이 LiteLLM: Current Version = 1.113.4 를 출력한다"></a>
+    <figcaption><b class="t">그림 5. 버전 확인</b>
+      <ol><li><i class="n">1</i><code>Current Version = 1.113.x</code> 이고 오류 줄이 없으면 정상입니다. 첫 실행은 20~30초 걸릴 수 있습니다(파이썬 캐시를 만드는 중).</li></ol></figcaption>
+  </figure>
+  <details>
+    <summary>이렇게 보이면 실패 — <code>--python 3.13</code> 없이 설치했을 때 (실제 화면)</summary>
+    <figure class="shot">
+      <a class="zoom" href="assets/from-zero/shots/x04_old_litellm.png"><img src="assets/from-zero/shots/x04_old_litellm.png" width="1249" height="685" loading="lazy" alt="python3.9 경로의 오류. TypeError: unsupported operand type(s) for |: 'type' and 'NoneType' 과 LiteLLM Current Version = 1.83.9"></a>
+      <figcaption><b class="t">그림 6. 시스템 파이썬 3.9 로 설치된 경우</b>
+        <ol><li><i class="n">1</i><code>TypeError: unsupported operand type(s) for |</code> — 파이썬 3.9 가 새 문법을 못 읽어서 납니다.</li><li><i class="n">2</i>버전이 <code>1.83.9</code> 로 낮습니다.</li></ol></figcaption>
+    </figure>
+    <p>고치는 법: <code>uv tool uninstall litellm</code> 후 위의 <code>--python 3.13</code> 명령으로 다시 설치합니다.</p>
+  </details>
+</section>
+
+<!-- ============================ STEP 3 ============================ -->
+<section class="step" id="s3">
+  <div class="step-head"><span class="num">3</span><div><h2>작업 폴더 · 마스터 키 · 모델 설정</h2><p class="meta">⏱ 2분 · <b>터미널 1</b></p></div></div>
+  <p class="goal">LiteLLM 설정을 모아 둘 폴더를 만들고, ① 접속용 <b>마스터 키</b>(<code>.env</code>)와 ② 쓸 모델 목록(<code>config.yaml</code>)을 만듭니다.</p>
+  <div class="code"><div class="code-head"><b>터미널 1</b><button class="copy">복사</button></div><pre><code>mkdir -p ~/litellm &amp;&amp; cd ~/litellm
+echo "LITELLM_MASTER_KEY=sk-$(openssl rand -hex 24)" &gt; .env &amp;&amp; chmod 600 .env
+ls -l .env</code></pre></div>
+  <figure class="shot">
+    <a class="zoom" href="assets/from-zero/shots/s06_env_created.png"><img src="assets/from-zero/shots/s06_env_created.png" width="1249" height="174" loading="lazy" alt="~/litellm 폴더를 만들고 .env 를 생성한 뒤 ls -l 로 권한이 -rw------- 인 것을 확인한다"></a>
+    <figcaption><b class="t">그림 7. 마스터 키 파일</b>
+      <ol><li><i class="n">1</i>권한 <code>-rw-------</code> (나만 읽기·쓰기). 마스터 키는 <b>내 Mac 의 LiteLLM 에 접속하는 비밀번호</b>라서 <code>config.yaml</code> 에 쓰지 않고 이 파일에만 둡니다. (<code>@</code> 는 확장 속성 표시라 무시해도 됩니다.)</li></ol></figcaption>
+  </figure>
+  <div class="code"><div class="code-head"><b>터미널 1 · config.yaml</b><button class="copy">복사</button></div><pre><code>cat &gt; config.yaml &lt;&lt;'YAML'
+model_list:
+  - model_name: claude-copilot-sonnet
+    litellm_params:
+      model: github_copilot/claude-sonnet-5.5
+  - model_name: claude-copilot-haiku
+    litellm_params:
+      model: github_copilot/claude-haiku-5.5
+  - model_name: copilot-gpt
+    litellm_params:
+      model: github_copilot/gpt-6-luna
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+YAML
+cat config.yaml</code></pre></div>
+  <figure class="shot">
+    <a class="zoom" href="assets/from-zero/shots/s07_config.png"><img src="assets/from-zero/shots/s07_config.png" width="1249" height="395" loading="lazy" alt="config.yaml 내용. 별칭 claude-copilot-sonnet, claude-copilot-haiku, copilot-gpt 가 github_copilot/ 모델에 연결돼 있고 master_key 는 환경변수에서 읽는다"></a>
+    <figcaption><b class="t">그림 8. 모델 목록</b>
+      <ol><li><i class="n">1</i><code>model_name</code> 은 내가 부르는 <b>별칭</b>, <code>model</code> 은 Copilot 의 <b>실제 모델</b>(<code>github_copilot/&lt;모델 ID&gt;</code>)입니다.</li><li><i class="n">2</i>마스터 키는 환경변수 <code>LITELLM_MASTER_KEY</code> 에서 읽습니다.</li></ol></figcaption>
+  </figure>
+  <div class="note"><b>모델 ID 는 계정마다 다를 수 있습니다.</b> 내 계정에서 되는 모델을 확인하고 더 추가하는 방법은 <a href="#models">모델 더 추가하기</a> 에 있습니다. Claude Code 가 쓰는 별칭은 <code>claude-</code> 로 시작하게 두면 편합니다.</div>
+</section>
+
+<!-- ============================ STEP 4 ============================ -->
+<section class="step" id="s4">
+  <div class="step-head"><span class="num">4</span><div><h2>GitHub Copilot 로그인 (최초 1회)</h2><p class="meta">⏱ 1분 · <b>터미널 1</b> + 브라우저</p></div></div>
+  <p class="goal">LiteLLM 이 내 Copilot 권한으로 모델을 부를 수 있게, GitHub <b>디바이스 로그인</b>을 한 번 합니다. 결과로 토큰 파일 하나가 만들어집니다.</p>
+  <div class="code"><div class="code-head"><b>터미널 1</b><button class="copy">복사</button></div><pre><code>mkdir -p ~/.config/litellm/github_copilot &amp;&amp; chmod -R 700 ~/.config/litellm
+"$(uv tool dir)/litellm/bin/python" - &lt;&lt;'EOF'
+from litellm.llms.github_copilot.authenticator import Authenticator
+Authenticator().get_access_token()
+EOF</code></pre></div>
+  <figure class="shot">
+    <a class="zoom" href="assets/from-zero/shots/x01_device_code.png"><img src="assets/from-zero/shots/x01_device_code.png" width="1249" height="218" loading="lazy" alt="로그인 명령을 실행하면 Please visit https://github.com/login/device and enter code 와 일회용 코드가 출력된다"></a>
+    <figcaption><b class="t">그림 9. 일회용 코드 표시 (실제 화면)</b>
+      <ol><li><i class="n">1</i>주소(<code>github.com/login/device</code>)와 <b>일회용 코드</b>가 나옵니다. 이 명령은 승인될 때까지 기다립니다.</li></ol></figcaption>
+  </figure>
+  <ol class="tight">
+    <li>브라우저에서 <a href="https://github.com/login/device">github.com/login/device</a> 를 엽니다. (로그아웃 상태면 먼저 로그인)</li>
+    <li>터미널에 나온 <b>코드</b>를 입력하고 <b>Continue</b> → <b>Authorize</b> 를 누릅니다. <b>Copilot 이용 권한이 있는 본인 계정</b>이어야 합니다.</li>
+    <li>승인되면 명령이 <b>아무 출력 없이 끝납니다</b>. 코드는 약 1분 안에 입력하세요. 늦으면 새 코드가 나옵니다.</li>
+  </ol>
+  <div class="note">브라우저 승인 화면은 계정 정보가 보여서 캡처하지 않았습니다. 영상에서는 이 구간을 카드로 대체했고, 미리 승인해 둔 토큰으로 이어갑니다. <b>이미 로그인한 적이 있으면</b> 이 명령은 코드를 묻지 않고 바로 끝납니다.</div>
+  <div class="code"><div class="code-head"><b>터미널 1 · 확인</b><button class="copy">복사</button></div><pre><code>ls -l ~/.config/litellm/github_copilot</code></pre></div>
+  <figure class="shot">
+    <a class="zoom" href="assets/from-zero/shots/s08_token_listed.png"><img src="assets/from-zero/shots/s08_token_listed.png" width="1249" height="174" loading="lazy" alt="ls -l 결과 access-token 파일이 -rw------- 권한으로 있다"></a>
+    <figcaption><b class="t">그림 10. 토큰 파일</b>
+      <ol><li><i class="n">1</i><code>access-token</code> 파일이 있고 권한이 <code>-rw-------</code> 이면 로그인 완료입니다. 이 파일은 <b>비밀번호와 같습니다</b> — 공유하거나 화면에 출력하지 마세요.</li></ol></figcaption>
+  </figure>
+  <div class="warn">권한이 <code>-rw-r--r--</code> 로 나오면 <code>chmod 600 ~/.config/litellm/github_copilot/access-token</code> 으로 조이세요.</div>
+</section>
+
+<!-- ============================ STEP 5 ============================ -->
+<section class="step" id="s5">
+  <div class="step-head"><span class="num">5</span><div><h2>LiteLLM 프록시 실행</h2><p class="meta">⏱ 30초 · <b>터미널 1</b> (이 터미널은 계속 켜 둡니다)</p></div></div>
+  <p class="goal">마스터 키를 환경변수로 불러온 뒤 프록시를 <code>127.0.0.1:4000</code> 에서 실행합니다. 내 Mac 안에서만 접속할 수 있습니다.</p>
+  <div class="code"><div class="code-head"><b>터미널 1</b><button class="copy">복사</button></div><pre><code>cd ~/litellm
+set -a; source .env; set +a
+litellm --config config.yaml --host 127.0.0.1 --port 4000</code></pre></div>
+  <figure class="shot">
+    <a class="zoom" href="assets/from-zero/shots/s09_proxy_started.png"><img src="assets/from-zero/shots/s09_proxy_started.png" width="1249" height="685" loading="lazy" alt="LiteLLM 프록시 시작 로그. Set models 아래에 별칭 3개가 나열되고 Uvicorn running on http://127.0.0.1:4000"></a>
+    <figcaption><b class="t">그림 11. 프록시 시작</b>
+      <ol><li><i class="n">1</i><code>Set models:</code> 아래에 <code>config.yaml</code> 의 별칭 3개가 보입니다.</li><li><i class="n">2</i><code>Uvicorn running on http://127.0.0.1:4000</code> — 준비 완료.</li></ol></figcaption>
+  </figure>
+  <div class="note"><code>trusted_proxy_ranges is not set …</code> 경고 한 줄은 관리 UI 로그인 제한에 대한 안내라서, 로컬 1인용에서는 무시해도 됩니다. 중지는 <code>Ctrl+C</code>.</div>
+  <div class="warn"><b><code>no master key is set</code> 으로 시작이 거부되면</b> <code>set -a; source .env; set +a</code> 를 빠뜨렸거나 <code>~/litellm</code> 폴더가 아닌 곳에서 실행한 것입니다.</div>
+</section>
+
+<!-- ============================ STEP 6 ============================ -->
+<section class="step" id="s6">
+  <div class="step-head"><span class="num">6</span><div><h2>API 로 연결 확인</h2><p class="meta">⏱ 1분 · <b>터미널 2</b> (<code>⌘T</code> 로 새 탭)</p></div></div>
+  <p class="goal">Claude Code 를 붙이기 전에, <code>curl</code> 로 프록시 → Copilot 경로가 되는지 먼저 확인합니다. 문제가 생기면 여기서 잡는 게 쉽습니다.</p>
+  <div class="code"><div class="code-head"><b>터미널 2 · 준비</b><button class="copy">복사</button></div><pre><code>cd ~/litellm &amp;&amp; set -a &amp;&amp; source .env &amp;&amp; set +a</code></pre></div>
+  <div class="code"><div class="code-head"><b>터미널 2 · 모델 목록</b><button class="copy">복사</button></div><pre><code>curl -s http://127.0.0.1:4000/v1/models \
+  -H "Authorization: Bearer $LITELLM_MASTER_KEY" | jq -r '.data[].id'</code></pre></div>
+  <figure class="shot">
+    <a class="zoom" href="assets/from-zero/shots/s10_models.png"><img src="assets/from-zero/shots/s10_models.png" width="1249" height="196" loading="lazy" alt="curl 로 모델 목록을 조회하면 claude-copilot-sonnet, claude-copilot-haiku, copilot-gpt 세 줄이 나온다"></a>
+    <figcaption><b class="t">그림 12. 모델 목록</b>
+      <ol><li><i class="n">1</i>별칭 3개가 나오면 프록시와 마스터 키가 맞습니다. 위쪽 탭 바에 <code>1 Terminal 2</code> 가 보입니다.</li></ol></figcaption>
+  </figure>
+  <div class="code"><div class="code-head"><b>터미널 2 · Claude 모델 호출 (Anthropic Messages)</b><button class="copy">복사</button></div><pre><code>curl -s http://127.0.0.1:4000/v1/messages \
+  -H "Authorization: Bearer $LITELLM_MASTER_KEY" \
+  -H "anthropic-version: 2023-06-01" \
+  -H "content-type: application/json" \
+  -d '{"model":"claude-copilot-sonnet","max_tokens":64,"messages":[{"role":"user","content":"Say OK"}]}' \
+  | jq '{model, text: .content[0].text}'</code></pre></div>
+  <figure class="shot">
+    <a class="zoom" href="assets/from-zero/shots/s11_claude_call.png"><img src="assets/from-zero/shots/s11_claude_call.png" width="1249" height="306" loading="lazy" alt="claude-copilot-sonnet 호출 결과 JSON. model 은 claude-copilot-sonnet, text 는 OK"></a>
+    <figcaption><b class="t">그림 13. Claude 모델 응답</b>
+      <ol><li><i class="n">1</i>Copilot 의 Claude 가 <code>"text": "OK"</code> 로 답했습니다. 처음 한 번은 Copilot 인증 때문에 몇 초 걸릴 수 있습니다.</li></ol></figcaption>
+  </figure>
+  <div class="code"><div class="code-head"><b>터미널 2 · GPT 모델 호출 (OpenAI Chat Completions)</b><button class="copy">복사</button></div><pre><code>curl -s http://127.0.0.1:4000/v1/chat/completions \
+  -H "Authorization: Bearer $LITELLM_MASTER_KEY" \
+  -H "content-type: application/json" \
+  -d '{"model":"copilot-gpt","max_tokens":64,"messages":[{"role":"user","content":"Say OK"}]}' \
+  | jq '{model, text: .choices[0].message.content}'</code></pre></div>
+  <figure class="shot">
+    <a class="zoom" href="assets/from-zero/shots/s12_gpt_call.png"><img src="assets/from-zero/shots/s12_gpt_call.png" width="1249" height="284" loading="lazy" alt="copilot-gpt 호출 결과 JSON. model 은 copilot-gpt, text 는 OK"></a>
+    <figcaption><b class="t">그림 14. GPT 모델 응답</b>
+      <ol><li><i class="n">1</i>같은 프록시로 GPT 도 호출됩니다. Copilot 의 GPT 는 Responses API 만 받는데, LiteLLM 이 알아서 변환합니다.</li></ol></figcaption>
+  </figure>
+  <p>이제 <b>터미널 1</b> 로 돌아가 프록시 로그를 보세요(<code>⌘Shift+[</code> 로 탭 이동).</p>
+  <figure class="shot">
+    <a class="zoom" href="assets/from-zero/shots/s13_proxy_logs.png"><img src="assets/from-zero/shots/s13_proxy_logs.png" width="1249" height="685" loading="lazy" alt="프록시 터미널 로그에 GET /v1/models, POST /v1/messages, POST /v1/chat/completions 가 모두 200 OK 로 찍혀 있다"></a>
+    <figcaption><b class="t">그림 15. 프록시 로그</b>
+      <ol><li><i class="n">1</i>방금 보낸 세 요청이 모두 <code>200 OK</code> 로 기록됩니다. 앞으로 Claude Code 요청도 여기에 찍힙니다.</li></ol></figcaption>
+  </figure>
+  <div class="note"><code>jq</code> 는 macOS 15 이상에 기본 포함돼 있습니다. 없으면 <code>brew install jq</code> 를 하거나 <code>| jq …</code> 부분을 빼고 원본 JSON 을 읽으세요.</div>
+</section>
+
+<!-- ============================ STEP 7 ============================ -->
+<section class="step" id="s7">
+  <div class="step-head"><span class="num">7</span><div><h2>Claude Code 에서 사용</h2><p class="meta">⏱ 2분 · <b>터미널 2</b></p></div></div>
+  <p class="goal">Claude Code 가 Anthropic 이 아니라 내 LiteLLM 으로 요청하도록 환경변수를 설정하고, 처음으로 <code>claude</code> 를 실행합니다.</p>
+  <div class="code"><div class="code-head"><b>터미널 2 · 환경변수 (같은 터미널에서 이어서)</b><button class="copy">복사</button></div><pre><code>export ANTHROPIC_BASE_URL=http://127.0.0.1:4000
+export ANTHROPIC_AUTH_TOKEN="$LITELLM_MASTER_KEY"
+export ANTHROPIC_MODEL=claude-copilot-sonnet
+export ANTHROPIC_DEFAULT_SONNET_MODEL=claude-copilot-sonnet
+export ANTHROPIC_DEFAULT_OPUS_MODEL=claude-copilot-sonnet
+export ANTHROPIC_DEFAULT_HAIKU_MODEL=claude-copilot-haiku
+export CLAUDE_CODE_MAX_CONTEXT_TOKENS=1000000
+export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1</code></pre></div>
+  <div class="tblwrap"><table class="tbl">
+    <thead><tr><th>변수</th><th>역할</th></tr></thead>
+    <tbody>
+      <tr><td><code>ANTHROPIC_BASE_URL</code></td><td>Claude Code 가 요청을 보낼 주소 = 내 LiteLLM</td></tr>
+      <tr><td><code>ANTHROPIC_AUTH_TOKEN</code></td><td>LiteLLM 마스터 키 (요청마다 <code>Authorization: Bearer</code> 로 전송)</td></tr>
+      <tr><td><code>ANTHROPIC_MODEL</code></td><td>시작 모델 = Sonnet 별칭</td></tr>
+      <tr><td><code>ANTHROPIC_DEFAULT_{SONNET,OPUS,HAIKU}_MODEL</code></td><td>Claude Code 의 Sonnet · Opus · Haiku 선택지를 내 별칭에 연결. Haiku 는 세션 제목 만들기 같은 가벼운 백그라운드 작업에도 쓰입니다.</td></tr>
+      <tr><td><code>CLAUDE_CODE_MAX_CONTEXT_TOKENS</code></td><td>Claude Code 가 모르는 모델 ID 에 붙이는 경고(<code>isn't recognized</code>)를 없애고, 컨텍스트 창(약 100만 토큰)을 알려 줍니다.</td></tr>
+      <tr><td><code>CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC</code></td><td>업데이트 확인 · 텔레메트리 같은 비필수 통신을 끕니다.</td></tr>
+    </tbody></table></div>
+  <figure class="shot">
+    <a class="zoom" href="assets/from-zero/shots/s14_env.png"><img src="assets/from-zero/shots/s14_env.png" width="1249" height="262" loading="lazy" alt="터미널 2 에서 export 명령 8줄을 실행한 화면"></a>
+    <figcaption><b class="t">그림 16. 환경변수 설정</b> — 이 값은 <b>이 터미널에서만</b> 유효합니다. 새 터미널에서는 다시 설정해야 합니다(<a href="#reuse">한 줄 실행</a>으로 해결).</figcaption>
+  </figure>
+  <div class="code"><div class="code-head"><b>터미널 2 · 실행</b><button class="copy">복사</button></div><pre><code>mkdir -p ~/my-project &amp;&amp; cd ~/my-project
+claude --permission-mode default</code></pre></div>
+  <div class="warn"><b><code>--permission-mode default</code> 를 꼭 붙이세요.</b> 최신 Claude Code 의 기본값인 <b>auto mode</b> 는 도구를 실행하기 전 안전 점검을 서버에 요청하는데, Copilot 은 이 요청 필드를 받지 않아 파일 수정 · 명령 실행이 막힙니다. (<a href="#trouble">문제 해결</a>의 실제 화면 참고) <code>default</code> 는 실행 전에 물어보는 수동 모드라 처음 쓰기에도 안전합니다.</div>
+  <p><b>첫 실행에서만</b> 나오는 안내 3개입니다. 모두 <code>Enter</code> 로 진행하고, 신뢰 질문에서는 <code>↓</code> 를 눌러 <b>Yes, I trust this folder</b> 를 고릅니다. (로그인 선택 화면은 나오지 않습니다 — 토큰이 이미 있기 때문입니다. 문구는 Claude Code 버전에 따라 조금 다를 수 있습니다.)</p>
+  <div class="grid3">
+    <figure class="shot"><a class="zoom" href="assets/from-zero/shots/s15_theme.png"><img src="assets/from-zero/shots/s15_theme.png" width="1249" height="685" loading="lazy" alt="Claude Code 첫 실행의 글꼴 스타일 선택 화면. Auto (match terminal) 가 선택돼 있다"></a><figcaption><b class="t">① 스타일</b> — <code>Auto</code> 그대로 <code>Enter</code></figcaption></figure>
+    <figure class="shot"><a class="zoom" href="assets/from-zero/shots/s16_security.png"><img src="assets/from-zero/shots/s16_security.png" width="1249" height="685" loading="lazy" alt="Welcome to Claude Code 화면과 Security notes 안내"></a><figcaption><b class="t">② 안내</b> — <code>Enter</code></figcaption></figure>
+    <figure class="shot"><a class="zoom" href="assets/from-zero/shots/s17_trust.png"><img src="assets/from-zero/shots/s17_trust.png" width="1249" height="685" loading="lazy" alt="Trust this folder 질문. Yes, I trust this folder 를 선택해야 한다"></a><figcaption><b class="t">③ 폴더 신뢰</b> — <code>↓</code> 후 <code>Enter</code></figcaption></figure>
+  </div>
+  <figure class="shot">
+    <a class="zoom" href="assets/from-zero/shots/s18_main.png"><img src="assets/from-zero/shots/s18_main.png" width="1249" height="685" loading="lazy" alt="Claude Code 메인 화면. 상단에 claude-copilot-sonnet 이 표시되고 하단에 manual mode on 이 보인다"></a>
+    <figcaption><b class="t">그림 17. Claude Code 시작</b>
+      <ol><li><i class="n">1</i>모델 이름이 <code>claude-copilot-sonnet</code> (내 별칭)으로 보입니다.</li><li><i class="n">2</i>아래쪽에 <code>manual mode on</code> — 실행 전에 물어보는 모드입니다.</li></ol></figcaption>
+  </figure>
+  <p>이제 프롬프트 창에 아래 문장을 입력하고 <code>Enter</code> 를 누릅니다.</p>
+  <div class="code"><div class="code-head"><b>Claude Code 프롬프트</b><button class="copy">복사</button></div><pre><code>Create hello.sh that prints "Hello from Copilot via LiteLLM" and run it with bash.</code></pre></div>
+  <p>Claude 가 <b>파일 만들기</b>와 <b>명령 실행</b>을 각각 물어봅니다. 내용을 확인하고 <b>1. Yes</b> (<code>Enter</code>)를 고르세요.</p>
+  <div class="grid2">
+    <figure class="shot"><a class="zoom" href="assets/from-zero/shots/s19_perm1.png"><img src="assets/from-zero/shots/s19_perm1.png" width="1249" height="685" loading="lazy" alt="Do you want to create hello.sh? 질문과 1. Yes 선택"></a><figcaption><b class="t">그림 18. 파일 만들기 허용</b><ol><li><i class="n">1</i>무엇을 만드는지 미리 보여 줍니다.</li><li><i class="n">2</i><code>1. Yes</code> 에서 <code>Enter</code></li></ol></figcaption></figure>
+    <figure class="shot"><a class="zoom" href="assets/from-zero/shots/s19_perm2.png"><img src="assets/from-zero/shots/s19_perm2.png" width="1249" height="685" loading="lazy" alt="Bash command 로 bash hello.sh 를 실행해도 되는지 묻는 화면"></a><figcaption><b class="t">그림 19. 명령 실행 허용</b><ol><li><i class="n">1</i>실행할 명령을 보고 <code>Enter</code> (Yes)</li></ol></figcaption></figure>
+  </div>
+  <figure class="shot">
+    <a class="zoom" href="assets/from-zero/shots/s20_answer.png"><img src="assets/from-zero/shots/s20_answer.png" width="1249" height="685" loading="lazy" alt="Claude 가 hello.sh 를 만들고 실행해 Hello from Copilot via LiteLLM 이 출력됐다고 답한다"></a>
+    <figcaption><b class="t">그림 20. 결과</b>
+      <ol><li><i class="n">1</i><b>Copilot 의 Claude 모델</b>이 파일을 만들고 실행해 결과를 알려 줍니다. 프록시 로그(터미널 1)에도 <code>POST /v1/messages?beta=true … 200 OK</code> 가 쌓입니다.</li></ol></figcaption>
+  </figure>
+  <p>연결 상태는 <code>/status</code> 로 확인합니다. (<code>Esc</code> 로 닫기, <code>/exit</code> 로 종료)</p>
+  <figure class="shot">
+    <a class="zoom" href="assets/from-zero/shots/s21_status.png"><img src="assets/from-zero/shots/s21_status.png" width="1249" height="685" loading="lazy" alt="/status 화면. Auth token 은 ANTHROPIC_AUTH_TOKEN, Anthropic base URL 은 http://127.0.0.1:4000, Model 은 claude-copilot-sonnet"></a>
+    <figcaption><b class="t">그림 21. /status — 연결 확인</b>
+      <ol><li><i class="n">1</i><code>Auth token: ANTHROPIC_AUTH_TOKEN</code> — 마스터 키로 인증 중</li><li><i class="n">2</i><code>Anthropic base URL: http://127.0.0.1:4000</code> — 내 LiteLLM 으로 요청 중</li><li><i class="n">3</i><code>Model: claude-copilot-sonnet</code></li></ol></figcaption>
+  </figure>
+  <div class="ok"><b>성공 기준</b> ① <code>/status</code> 에 위 3줄이 보이고 ② Claude 가 프롬프트에 답하며 ③ 프록시 로그에 <code>200 OK</code> 가 쌓이면 연결 완료입니다. 이제 평소처럼 코드를 짜고 고치게 시켜 보세요.</div>
+</section>
+
+<!-- ============================ STEP 8 ============================ -->
+<section class="step" id="s8">
+  <div class="step-head"><span class="num">8</span><div><h2>다른 모델로 바꿔 쓰기</h2><p class="meta">⏱ 1분 · <b>터미널 2</b></p></div></div>
+  <p class="goal">별칭만 바꾸면 같은 Claude Code 에서 다른 Copilot 모델을 쓸 수 있습니다. <code>-p</code> 는 한 번 묻고 끝내는 모드입니다.</p>
+  <div class="code"><div class="code-head"><b>터미널 2</b><button class="copy">복사</button></div><pre><code>claude -p --model claude-copilot-haiku "Explain 'ls -la' in one sentence." 2&gt;/dev/null
+claude -p --model copilot-gpt "One-line shell command to count files in a folder?" 2&gt;/dev/null</code></pre></div>
+  <div class="grid2">
+    <figure class="shot"><a class="zoom" href="assets/from-zero/shots/s22_haiku.png"><img src="assets/from-zero/shots/s22_haiku.png" width="1249" height="152" loading="lazy" alt="claude-copilot-haiku 로 질문한 결과 ls -la 설명이 한 문장으로 출력된다"></a><figcaption><b class="t">그림 22. Haiku 별칭</b><ol><li><i class="n">1</i>빠른 Claude Haiku 의 답</li></ol></figcaption></figure>
+    <figure class="shot"><a class="zoom" href="assets/from-zero/shots/s23_gpt.png"><img src="assets/from-zero/shots/s23_gpt.png" width="1249" height="284" loading="lazy" alt="copilot-gpt 로 질문한 결과 find 명령과 설명이 출력된다"></a><figcaption><b class="t">그림 23. GPT 별칭</b><ol><li><i class="n">1</i>같은 Claude Code 로 GPT 가 답했습니다.</li></ol></figcaption></figure>
+  </div>
+  <div class="note"><code>2&gt;/dev/null</code> 은 모르는 모델 ID 에 대한 진단 메시지를 숨깁니다. 오류가 의심되면 빼고 실행하세요. 대화 중에는 <code>/model</code> 로 고를 수 있습니다. 목록에 함께 보이는 기본 항목(예: <code>Fable</code>)은 LiteLLM 에 등록하지 않은 모델이라 쓸 수 없습니다.</div>
+  <p>마지막으로 <b>터미널 1</b> 의 프록시 로그를 보고, <code>Ctrl+C</code> 로 중지합니다.</p>
+  <div class="grid2">
+    <figure class="shot"><a class="zoom" href="assets/from-zero/shots/s24_proxy_logs_final.png"><img src="assets/from-zero/shots/s24_proxy_logs_final.png" width="1249" height="685" loading="lazy" alt="프록시 로그에 Claude Code 의 POST /v1/messages?beta=true 요청이 200 OK 로 쌓여 있다"></a><figcaption><b class="t">그림 24. 사용 로그</b><ol><li><i class="n">1</i>Claude Code 요청이 모두 <code>200 OK</code></li></ol></figcaption></figure>
+    <figure class="shot"><a class="zoom" href="assets/from-zero/shots/s25_proxy_stopped.png"><img src="assets/from-zero/shots/s25_proxy_stopped.png" width="1249" height="685" loading="lazy" alt="Ctrl+C 로 프록시가 종료되며 Application shutdown complete 가 출력된다"></a><figcaption><b class="t">그림 25. 종료</b><ol><li><i class="n">1</i><code>Application shutdown complete</code> — 정상 종료</li></ol></figcaption></figure>
+  </div>
+</section>
+
+<!-- ============================ REUSE ============================ -->
+<section class="sec" id="reuse">
+  <h2>다음에 다시 쓰려면</h2>
+  <p class="muted">STEP 5~7 을 매번 손으로 하지 않도록, 프록시를 켜고 Claude Code 를 한 번에 실행하는 작은 스크립트입니다.</p>
+    <div class="card">
+    <b>한 번만 만들어 두면 됩니다.</b> 아래 스크립트 3개를 <code>~/litellm</code> 에 만들고, 어디서든 실행되도록 <code>~/.local/bin</code> 에 링크합니다.
+    이후에는 <code>claude-copilot</code> 한 줄이면 <b>프록시가 꺼져 있을 때 자동으로 켜고</b> Claude Code 를 시작합니다.
+  </div>
+  <div class="code"><div class="code-head"><b>터미널 · litellm-up — 프록시 켜기</b><button class="copy">복사</button></div><pre><code>cat &gt; ~/litellm/litellm-up &lt;&lt;'SH'
+#!/bin/bash
+# litellm-up — LiteLLM 프록시를 백그라운드로 켭니다. 이미 켜져 있으면 그대로 둡니다.
+DIR="${LITELLM_DIR:-$HOME/litellm}"
+cd "$DIR" || exit 1
+set -a; . ./.env; set +a
+PORT="${LITELLM_PORT:-4000}"
+BIN="${LITELLM_BIN:-$HOME/.local/bin/litellm}"
+alive() { curl -fs -m 2 "http://127.0.0.1:$PORT/health/liveliness" &gt;/dev/null 2&gt;&amp;1; }
+
+if alive; then echo "LiteLLM 이미 실행 중 (127.0.0.1:$PORT)"; exit 0; fi
+if lsof -nP -iTCP:"$PORT" -sTCP:LISTEN &gt;/dev/null 2&gt;&amp;1; then
+  echo "포트 $PORT 을 다른 프로그램이 쓰고 있습니다. 확인: lsof -nP -iTCP:$PORT -sTCP:LISTEN" &gt;&amp;2
+  echo "→ $DIR/.env 에 LITELLM_PORT=4100 처럼 다른 포트를 적어 주세요." &gt;&amp;2
+  exit 1
+fi
+
+nohup "$BIN" --config config.yaml --host 127.0.0.1 --port "$PORT" &gt;&gt; litellm.log 2&gt;&amp;1 &amp;
+echo $! &gt; litellm.pid
+for _ in $(seq 1 90); do
+  if alive; then echo "LiteLLM 시작됨 (127.0.0.1:$PORT, pid $(cat litellm.pid))"; exit 0; fi
+  if ! kill -0 "$(cat litellm.pid)" 2&gt;/dev/null; then
+    echo "시작 실패 — 로그 마지막 줄:" &gt;&amp;2; tail -n 15 litellm.log &gt;&amp;2; exit 1
+  fi
+  sleep 1
+done
+kill "$(cat litellm.pid)" 2&gt;/dev/null; rm -f litellm.pid
+echo "시간 초과 — $DIR/litellm.log 를 확인하세요" &gt;&amp;2; exit 1
+SH</code></pre></div>
+
+  <div class="code"><div class="code-head"><b>터미널 · litellm-down — 프록시 끄기</b><button class="copy">복사</button></div><pre><code>cat &gt; ~/litellm/litellm-down &lt;&lt;'SH'
+#!/bin/bash
+# litellm-down — litellm-up 으로 켠 프록시를 끕니다.
+DIR="${LITELLM_DIR:-$HOME/litellm}"
+cd "$DIR" || exit 1
+if [ -f litellm.pid ] &amp;&amp; kill -0 "$(cat litellm.pid)" 2&gt;/dev/null; then
+  PID="$(cat litellm.pid)"; kill "$PID"
+  for _ in $(seq 1 30); do kill -0 "$PID" 2&gt;/dev/null || break; sleep 0.5; done
+  rm -f litellm.pid; echo "LiteLLM 중지"
+else
+  rm -f litellm.pid
+  echo "litellm-up 으로 켠 프록시가 없습니다"
+fi
+SH</code></pre></div>
+
+  <div class="code"><div class="code-head"><b>터미널 · claude-copilot — Claude Code 실행</b><button class="copy">복사</button></div><pre><code>cat &gt; ~/litellm/claude-copilot &lt;&lt;'SH'
+#!/bin/bash
+# claude-copilot — Claude Code 를 내 LiteLLM → GitHub Copilot 으로 실행합니다.
+# 프록시가 꺼져 있으면 먼저 켭니다. 추가 인자는 claude 에 그대로 전달됩니다.
+DIR="${LITELLM_DIR:-$HOME/litellm}"
+# 버전 · 도움말은 프록시 없이 바로 실행
+case "${1:-}" in --version|-v|--help|-h) exec "${CLAUDE_BIN:-$HOME/.local/bin/claude}" "$@" ;; esac
+"$DIR/litellm-up" &gt;/dev/null || exit 1
+set -a; . "$DIR/.env"; set +a
+
+export ANTHROPIC_BASE_URL="http://127.0.0.1:${LITELLM_PORT:-4000}"
+export ANTHROPIC_AUTH_TOKEN="$LITELLM_MASTER_KEY"
+export ANTHROPIC_MODEL=claude-copilot-sonnet
+export ANTHROPIC_DEFAULT_SONNET_MODEL=claude-copilot-sonnet
+export ANTHROPIC_DEFAULT_OPUS_MODEL=claude-copilot-sonnet
+export ANTHROPIC_DEFAULT_HAIKU_MODEL=claude-copilot-haiku
+export CLAUDE_CODE_MAX_CONTEXT_TOKENS=1000000
+export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
+# 이미 다른 계정 · 게이트웨이로 Claude Code 를 쓰고 있다면 설정 폴더를 분리하세요 (아래 줄의 # 를 지웁니다)
+# export CLAUDE_CONFIG_DIR="$HOME/.claude-copilot"
+
+exec "${CLAUDE_BIN:-$HOME/.local/bin/claude}" --permission-mode default "$@"
+SH</code></pre></div>
+
+  <div class="code"><div class="code-head"><b>터미널 · 실행 권한과 링크</b><button class="copy">복사</button></div><pre><code>chmod +x ~/litellm/litellm-up ~/litellm/litellm-down ~/litellm/claude-copilot
+mkdir -p ~/.local/bin
+ln -sf ~/litellm/litellm-up ~/.local/bin/litellm-up
+ln -sf ~/litellm/litellm-down ~/.local/bin/litellm-down
+ln -sf ~/litellm/claude-copilot ~/.local/bin/claude-copilot</code></pre></div>
+  <div class="tblwrap"><table class="tbl">
+    <thead><tr><th>명령</th><th>하는 일</th></tr></thead>
+    <tbody>
+      <tr><td><code>claude-copilot</code></td><td>프록시를 (꺼져 있으면) 켜고 Claude Code 실행. 다른 인자는 <code>claude</code> 에 그대로 전달 — 예: <code>claude-copilot -p "한 줄 질문"</code></td></tr>
+      <tr><td><code>litellm-up</code> · <code>litellm-down</code></td><td>프록시만 켜기 · 끄기. 로그는 <code>~/litellm/litellm.log</code></td></tr>
+    </tbody></table></div>
+  <details>
+    <summary>이미 다른 게이트웨이로 Claude Code 를 쓰고 있다면 — 기존 설정과 분리</summary>
+    <p><code>~/.claude/settings.json</code> 의 <code>env</code> 에 <code>ANTHROPIC_BASE_URL</code> 같은 값이 이미 있으면, 같은 이름의 <b>셸 환경변수보다 설정 파일 값이 우선</b>합니다. 그러면 위 스크립트의 설정이 무시되고 요청이 원래 쓰던 곳으로 갑니다.</p>
+    <p><code>claude-copilot</code> 안의 <code># export CLAUDE_CONFIG_DIR="$HOME/.claude-copilot"</code> 줄에서 <code>#</code> 를 지우면, 이 구성이 <b>별도 설정 폴더</b>(<code>~/.claude-copilot</code>)를 쓰므로 기존 <code>~/.claude</code> 설정은 그대로 두고 따로 쓸 수 있습니다. 대신 첫 실행에서 스타일 · 폴더 신뢰 안내가 한 번 더 나옵니다.</p>
+  </details>
+  <details>
+    <summary>4000 포트를 이미 쓰고 있다면</summary>
+    <p>다른 프로그램이 4000 포트를 쓰면 <code>litellm-up</code> 이 알려 줍니다. <code>~/litellm/.env</code> 에 한 줄을 더하면 프록시와 <code>claude-copilot</code> 이 모두 그 포트를 씁니다.</p>
+    <div class="code"><div class="code-head"><b>터미널</b><button class="copy">복사</button></div><pre><code>echo 'LITELLM_PORT=4100' &gt;&gt; ~/litellm/.env</code></pre></div>
+    <p class="small muted">직접 <code>litellm --port 4000</code> 으로 띄울 때 4000 이 이미 쓰이면, LiteLLM 은 오류 없이 <b>임의의 다른 포트</b>로 옮겨 갑니다. 로그의 <code>Uvicorn running on …:포트</code> 가 4000 이 아니면 이 경우입니다.</p>
+  </details>
+  <details>
+    <summary>Homebrew 로 파이썬을 쓰고 있다면 — LiteLLM 이 파이썬 업데이트에 깨지지 않게</summary>
+    <p>uv 는 PATH 에서 찾은 Homebrew 파이썬 3.13 을 그대로 쓸 수 있습니다. 그러면 <code>brew upgrade</code> 로 파이썬이 바뀔 때 LiteLLM 환경이 깨질 수 있으니, uv 가 <b>자체 파이썬</b>을 받아 쓰도록 하면 안전합니다.</p>
+    <div class="code"><div class="code-head"><b>터미널</b><button class="copy">복사</button></div><pre><code>UV_PYTHON_PREFERENCE=only-managed uv tool install --python 3.13 'litellm[proxy]'</code></pre></div>
+  </details>
+
+</section>
+
+<!-- ============================ MODELS ============================ -->
+<section class="sec" id="models">
+  <h2>모델 더 추가하기</h2>
+  <p class="muted">Copilot 이 주는 모델은 계정 · 조직 정책마다 다릅니다. 내 계정에서 되는 모델을 먼저 확인하고, <code>config.yaml</code> 에 한 줄씩 추가합니다.</p>
+  <div class="code"><div class="code-head"><b>터미널 · 내 계정의 모델 목록 (읽기 전용)</b><button class="copy">복사</button></div><pre><code>"$(uv tool dir)/litellm/bin/python" - &lt;&lt;'EOF'
+import json, os, urllib.request
+tok = open(os.path.expanduser("~/.config/litellm/github_copilot/access-token")).read().strip()
+def get(url, headers):
+    return json.load(urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=30))
+api = get("https://api.github.com/copilot_internal/user",
+          {"Authorization": "token " + tok, "user-agent": "GithubCopilot/1.155.0"})["endpoints"]["api"]
+models = get(api + "/models", {"Authorization": "Bearer " + tok,
+             "copilot-integration-id": "vscode-chat", "editor-version": "vscode/1.95.0"})["data"]
+for m in sorted(models, key=lambda m: m["id"]):
+    if m.get("model_picker_enabled"):
+        print("%-28s %s" % (m["id"], ",".join(m.get("supported_endpoints") or ["/chat/completions"])))
+EOF</code></pre></div>
+  <ul class="tight">
+    <li>오른쪽에 <code>/v1/messages</code> 가 있는 모델은 Claude Code 에 바로 쓸 수 있는 Claude 계열입니다. <code>/responses</code> 만 있는 GPT 계열은 LiteLLM 이 변환해 줍니다.</li>
+    <li>추가할 때는 <code>config.yaml</code> 의 <code>model_list</code> 에 <code>- model_name: 별칭</code> / <code>litellm_params: model: github_copilot/모델ID</code> 를 더하고, <b>프록시를 다시 시작</b>합니다.</li>
+    <li>이 목록은 GitHub 의 <b>내부(비공개) API</b> 를 읽는 것이라 바뀔 수 있습니다. 안 나오면 Copilot 설정에서 모델 사용이 허용돼 있는지 확인하세요.</li>
+  </ul>
+</section>
+
+<!-- ============================ TROUBLE ============================ -->
+<section class="sec" id="trouble">
+  <h2>문제 해결 — 증상에서 찾기</h2>
+  <div class="tblwrap"><table class="tbl">
+    <thead><tr><th>증상</th><th>원인과 해결</th></tr></thead>
+    <tbody>
+      <tr><td><code>zsh: command not found: claude</code></td><td>PATH 에 <code>~/.local/bin</code> 이 없습니다. STEP 1 의 <code>echo 'export PATH=…' &gt;&gt; ~/.zshrc &amp;&amp; source ~/.zshrc</code> 를 실행하거나 새 터미널을 여세요.</td></tr>
+      <tr><td><code>litellm --version</code> 에 <code>TypeError</code>, 버전 <code>1.83.9</code></td><td>시스템 파이썬 3.9 로 설치된 경우입니다(그림 6). <code>uv tool uninstall litellm</code> 후 <code>uv tool install --python 3.13 'litellm[proxy]'</code>.</td></tr>
+      <tr><td>프록시가 <code>no master key is set</code> 으로 시작을 거부</td><td><code>.env</code> 를 불러오지 않았습니다. <code>cd ~/litellm</code> 후 <code>set -a; source .env; set +a</code> 를 먼저 실행하세요.</td></tr>
+      <tr><td>로그의 <code>Uvicorn running on …:포트</code> 가 4000 이 아님</td><td>4000 포트를 다른 프로그램이 쓰고 있어서, LiteLLM 이 <b>오류 없이 임의의 포트로 옮겨 간</b> 것입니다. <code>lsof -nP -iTCP:4000 -sTCP:LISTEN</code> 으로 누가 쓰는지 확인하세요. 4000 을 비우거나, 다른 포트(예: <code>--port 4100</code>)를 정하고 <code>ANTHROPIC_BASE_URL</code> · curl 주소도 같은 포트로 바꾸세요.</td></tr>
+      <tr><td>curl 이 <code>401</code></td><td>마스터 키가 다릅니다. 터미널 2 에서 <code>set -a; source ~/litellm/.env; set +a</code> 를 했는지, <code>Authorization: Bearer $LITELLM_MASTER_KEY</code> 헤더가 있는지 확인하세요.</td></tr>
+      <tr><td><code>GitHub Copilot device-code login needs a human</code> (400/401)</td><td>토큰 파일이 없거나 경로가 다릅니다. <code>ls -l ~/.config/litellm/github_copilot</code> 로 확인하고 STEP 4 를 다시 하세요. 프록시를 시작하기 <b>전에</b> 로그인해야 합니다.</td></tr>
+      <tr><td>모델 호출이 400 · 404 (<code>model not found</code> 등)</td><td>내 계정에서 쓸 수 없거나 ID 가 다른 모델입니다. <a href="#models">모델 더 추가하기</a> 의 목록으로 확인하세요.</td></tr>
+      <tr><td>Claude Code 가 <code>Auto mode can't check actions in this session</code> 으로 멈춤</td><td>auto mode 가 게이트웨이에서 안 되는 경우입니다(아래 그림). <code>claude --permission-mode default</code> 로 실행하세요.</td></tr>
+      <tr><td>상단에 <code>⚠ Model … isn't recognized · context assumed to be 1m tokens</code></td><td>동작에는 영향 없는 안내입니다. <code>export CLAUDE_CODE_MAX_CONTEXT_TOKENS=1000000</code> 으로 없앨 수 있습니다(Copilot 의 Claude 컨텍스트가 실제로 약 100만 토큰).</td></tr>
+      <tr><td><code>/status</code> 에 <code>Anthropic base URL</code> 줄이 없거나 다른 주소</td><td>환경변수를 <b>claude 를 실행한 같은 터미널</b>에서 export 했는지 확인하세요. 이미 <code>~/.claude/settings.json</code> 의 <code>env</code> 에 다른 게이트웨이가 있으면 그 값이 우선합니다 → <a href="#reuse">다시 쓰기</a>의 “기존 설정과 분리”.</td></tr>
+      <tr><td>첫 응답이 몇 초 걸림</td><td>첫 호출은 Copilot 인증 때문에 몇 초 더 걸릴 수 있습니다. 계속 느리면 터미널 1 의 로그에서 오류를 확인하세요.</td></tr>
+    </tbody></table></div>
+  <h3 style="margin:20px 0 8px">실제 화면 — auto mode 가 막힐 때</h3>
+  <div class="grid2">
+    <figure class="shot"><a class="zoom" href="assets/from-zero/shots/x02_auto_mode.png"><img src="assets/from-zero/shots/x02_auto_mode.png" width="1249" height="685" loading="lazy" alt="Claude Code 가 Auto mode can't check actions in this session 이라고 안내한다"></a><figcaption><b class="t">그림 26. Claude Code 화면</b><ol><li><i class="n">1</i>안전 점검이 서버(내 LiteLLM)를 통과하지 못한다는 안내</li></ol></figcaption></figure>
+    <figure class="shot"><a class="zoom" href="assets/from-zero/shots/x03_safeguards.png"><img src="assets/from-zero/shots/x03_safeguards.png" width="1249" height="685" loading="lazy" alt="프록시 로그에 Copilot 이 safeguards: Extra inputs are not permitted 로 400 을 반환한 기록"></a><figcaption><b class="t">그림 27. 같은 시각의 프록시 로그</b><ol><li><i class="n">1</i>Copilot 이 <code>safeguards</code> 필드를 거부합니다.</li><li><i class="n">2</i>그 요청이 <code>400 Bad Request</code> 로 기록됩니다.</li></ol></figcaption></figure>
+  </div>
+</section>
+
+<!-- ============================ CLEANUP ============================ -->
+<section class="sec" id="cleanup">
+  <h2>정리 · 삭제</h2>
+  <p class="muted">더 쓰지 않을 때 되돌리는 명령입니다. 지우기 전에 한 번 확인하세요.</p>
+  <div class="code"><div class="code-head"><b>터미널</b><button class="copy">복사</button></div><pre><code># LiteLLM 과 설정, Copilot 로그인 토큰
+uv tool uninstall litellm
+rm -rf ~/litellm ~/.config/litellm
+
+# 한 줄 실행 스크립트(선택)
+rm -f ~/.local/bin/claude-copilot ~/.local/bin/litellm-up ~/.local/bin/litellm-down
+
+# Claude Code (네이티브 설치)
+rm -f ~/.local/bin/claude
+rm -rf ~/.local/share/claude
+
+# Claude Code 설정 · 대화 기록까지 지우려면 (분리 폴더를 썼다면 ~/.claude-copilot)
+# rm -rf ~/.claude ~/.claude.json</code></pre></div>
+  <p class="small muted">GitHub 쪽에서도 연결을 끊으려면 GitHub 설정의 <b>Applications → Authorized OAuth Apps</b> 에서 해당 앱의 권한을 취소하세요.</p>
+</section>
+
+<!-- ============================ NOTES ============================ -->
+<section class="sec" id="notes">
+  <h2>약관 · 확인 환경</h2>
+  <div class="warn"><b>사용 전에 확인하세요.</b> GitHub Copilot 을 이런 식으로 쓰는 것이 <a href="https://docs.github.com/en/site-policy/github-terms/github-terms-of-service">GitHub 약관</a>과 소속 조직 정책에 맞는지 먼저 확인하세요. 또 Anthropic 은 <b>Claude 가 아닌 모델</b>을 게이트웨이로 연결한 Claude Code 를 지원하지 않습니다. 이 구성은 로컬 시험용이며, 토큰 · 마스터 키는 비밀로 다루세요. 자세한 질문 목록은 <a href="guide-litellm-copilot.html#ops-terms">상세 가이드의 약관 항목</a>에 있습니다.</div>
+  <div class="tblwrap"><table class="tbl">
+    <thead><tr><th>확인 항목</th><th>값</th></tr></thead>
+    <tbody>
+      <tr><td>확인 일자</td><td>2026-12-22</td></tr>
+      <tr><td>환경</td><td>macOS 27.3 · Apple Silicon (arm64) — 빈 홈 폴더 · PATH <code>/usr/bin:/bin</code> 만 있는 새 사용자 환경</td></tr>
+      <tr><td>Claude Code</td><td>2.1.354 (네이티브 설치)</td></tr>
+      <tr><td>uv · Python</td><td>uv 0.14.0 · uv 가 받은 Python 3.13</td></tr>
+      <tr><td>LiteLLM</td><td>1.113.4 (<code>litellm[proxy]</code>)</td></tr>
+      <tr><td>Copilot 모델</td><td>claude-sonnet-5.5 · claude-haiku-5.5 · gpt-6-luna</td></tr>
+      <tr><td>확인한 호출 방식</td><td><code>/v1/models</code> · <code>/v1/messages</code> · <code>/v1/chat/completions</code> · Claude Code 대화(파일 생성 · 명령 실행) · <code>claude -p --model …</code></td></tr>
+            <tr><td>두 번째 환경</td><td>이미 <b>Claude Code 2.1.331</b> · uv 0.7.8(Homebrew) · Homebrew 파이썬이 있는 Mac. STEP 1 은 건너뛰고, STEP 2 는 <code>UV_PYTHON_PREFERENCE=only-managed</code> 로 설치(uv 자체 파이썬 3.13.3), STEP 3~8 이 같은 결과로 통과했습니다. 기존 Claude Code 설정은 <code>CLAUDE_CONFIG_DIR</code> 로 분리해 그대로 보존했습니다.</td></tr>
+
+    </tbody></table></div>
+  <p class="small muted">녹화 환경은 패키지를 내려받는 경로(미러)만 달랐고, 화면에 보이는 명령과 출력은 같습니다. 이 가이드의 영상 · 캡처는 같은 실행에서 나왔습니다.</p>
+</section>
+
+<section class="sec" id="refs">
+  <h2>참고 자료</h2>
+  <ul class="tight">
+    <li><a href="https://code.claude.com/docs/en/setup">Claude Code — 설치와 요구 사항</a> · <a href="https://code.claude.com/docs/en/llm-gateway-connect">게이트웨이에 연결</a> · <a href="https://code.claude.com/docs/en/model-config#correct-the-window-for-a-gateway-or-custom-model-id">게이트웨이 모델의 컨텍스트 창 지정</a></li>
+    <li><a href="https://docs.litellm.ai/docs/providers/github_copilot">LiteLLM — GitHub Copilot</a> · <a href="https://docs.litellm.ai/docs/proxy/quick_start">프록시 설치와 실행</a> · <a href="https://docs.litellm.ai/docs/proxy/cli">CLI 옵션</a></li>
+    <li><a href="https://docs.astral.sh/uv/guides/tools/">uv — 도구 설치</a></li>
+    <li><a href="guide-litellm-copilot.html">상세 가이드 — 팀 운영 · 가상 키 · 비용 집계 · GitHub App 로그인</a></li>
+  </ul>
+</section>
+
+<footer>이 가이드의 영상 · 화면 캡처는 실제로 실행한 터미널 기록에서 만들었습니다. 명령은 모두 위 환경에서 순서대로 실행해 확인했지만, 도구 버전이 바뀌면 출력이 달라질 수 있습니다. <a href="#top">맨 위로</a></footer>
+
+</div><!-- /content -->
+</div><!-- /layout -->
+</main>
+
+<div id="lb" role="dialog" aria-label="크게 보기"><span class="hint">클릭하면 닫힙니다 · Esc</span><img alt=""></div>
+
+<script>
+(function(){
+  // ---- copy buttons
+  document.querySelectorAll('.copy').forEach(function(b){
+    b.addEventListener('click',function(){
+      var pre=b.closest('.code').querySelector('pre');
+      var txt=pre.innerText.replace(/\s+$/,'')+'\n';
+      var done=function(){b.textContent='복사됨';b.classList.add('done');setTimeout(function(){b.textContent='복사';b.classList.remove('done')},1400)};
+      if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(txt).then(done)}
+      else{var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){}document.body.removeChild(ta)}
+    });
+  });
+
+  // ---- video chapters
+  var CHAPTERS=[{"t": 2.18, "step": "시작", "title": "아무것도 설치되지 않은 상태"}, {"t": 18.04, "step": "STEP 1", "title": "Claude Code 설치"}, {"t": 43.48, "step": "STEP 2", "title": "uv · LiteLLM 설치"}, {"t": 76.23, "step": "STEP 3", "title": "작업 폴더 · 모델 설정"}, {"t": 124.29, "step": "STEP 4", "title": "GitHub Copilot 로그인"}, {"t": 150.27, "step": "STEP 5", "title": "LiteLLM 프록시 실행"}, {"t": 164.53, "step": "STEP 6", "title": "API 로 연결 확인"}, {"t": 216.19, "step": "STEP 7", "title": "Claude Code 로 사용"}, {"t": 288.4, "step": "STEP 8", "title": "다른 모델로 바꿔 쓰기"}, {"t": 311.79, "step": "마무리", "title": "프록시 로그 확인 · 종료"}];
+  var vid=document.getElementById('vid'),box=document.getElementById('chapters');
+  function fmt(t){var m=Math.floor(t/60),s=Math.floor(t%60);return m+':'+(s<10?'0':'')+s}
+  CHAPTERS.forEach(function(c,i){
+    var b=document.createElement('button');
+    b.innerHTML='<span class="st">'+c.step+'</span><span>'+c.title+'</span><span class="t">'+fmt(c.t)+'</span>';
+    b.addEventListener('click',function(){vid.currentTime=c.t+0.05;vid.play();vid.scrollIntoView({behavior:'smooth',block:'center'})});
+    box.appendChild(b);
+  });
+  var btns=box.querySelectorAll('button');
+  vid.addEventListener('timeupdate',function(){
+    var k=0;CHAPTERS.forEach(function(c,i){if(vid.currentTime>=c.t)k=i});
+    btns.forEach(function(b,i){b.classList.toggle('on',i===k)});
+  });
+
+  // ---- lightbox
+  var lb=document.getElementById('lb'),lbi=lb.querySelector('img');
+  document.querySelectorAll('a.zoom').forEach(function(a){
+    a.addEventListener('click',function(e){e.preventDefault();lbi.src=a.href;lbi.alt=a.querySelector('img').alt;lb.classList.add('open');lb.scrollTop=0});
+  });
+  lb.addEventListener('click',function(){lb.classList.remove('open')});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')lb.classList.remove('open')});
+
+  // ---- active section highlight (top nav + side toc)
+  var links=document.querySelectorAll('.topnav a, aside.toc a');
+  var map={};links.forEach(function(a){var id=a.getAttribute('href').slice(1);(map[id]=map[id]||[]).push(a)});
+  var io=new IntersectionObserver(function(es){es.forEach(function(en){
+    if(en.isIntersecting){links.forEach(function(a){a.classList.remove('on')});(map[en.target.id]||[]).forEach(function(a){a.classList.add('on')})}
+  })},{rootMargin:'-20% 0px -70% 0px'});
+  document.querySelectorAll('section[id]').forEach(function(s){io.observe(s)});
+})();
+</script>
+</body>
+</html>
