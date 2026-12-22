@@ -28,6 +28,7 @@ guide-litellm-copilot.mp4     # 위 가이드의 실행 영상
 assets/from-zero/             # 처음부터 가이드의 영상 · 포스터 · 화면 캡처(shots/)
 scripts/                      # claude-copilot · litellm-up · litellm-down
 .github/workflows/pages.yml   # main 에 push 하면 GitHub Pages 에 자동 배포
+LICENSE                       # MIT
 ```
 
 ## GitHub Pages 자동 배포
@@ -37,3 +38,7 @@ scripts/                      # claude-copilot · litellm-up · litellm-down
 ## 사용 전에 확인하세요
 
 GitHub Copilot 을 이런 식으로 쓰는 것이 GitHub 약관과 소속 조직 정책에 맞는지 먼저 확인하세요. Anthropic 은 Claude 가 아닌 모델을 게이트웨이로 연결한 Claude Code 를 지원하지 않습니다. 이 구성은 로컬 시험용이며, 토큰 · 마스터 키는 비밀로 다루세요.
+
+## 라이선스
+
+[MIT](LICENSE)
