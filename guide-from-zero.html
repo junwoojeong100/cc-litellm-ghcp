@@ -715,6 +715,21 @@ ln -sf ~/litellm/litellm-check ~/.local/bin/litellm-check
 ln -sf ~/litellm/claude-copilot ~/.local/bin/claude-copilot</code></pre></div>
 
   <div class="ok"><b>성공 기준</b> 새 터미널에서 <code>litellm-check</code> 를 실행하면 로그인된 Copilot 계정과, 모델 이름마다 <code>✓ … OK</code> 가 한 줄씩 나옵니다. 그다음 <code>claude-copilot</code> 으로 Claude Code 를 시작하면 됩니다.</div>
+  <h3 id="reuse-screens" style="margin:20px 0 8px">실제 화면 — 이렇게 보이면 정상입니다</h3>
+  <p class="muted">위 스크립트를 만든 뒤 새 터미널에서 <code>claude</code> 를 실행한 <b>최종 상태</b>입니다. Claude Code 2.1.354 의 실제 화면을 풀컬러로 캡처했고, 폴더는 <code>~/my-project</code> 입니다.</p>
+  <figure class="shot">
+    <a class="zoom" href="assets/from-zero/shots/r01_start.png"><img src="assets/from-zero/shots/r01_start.png" width="1654" height="386" loading="lazy" alt="Claude Code 2.1.354 시작 화면. 주황색 마스코트 옆에 버전, 연결된 모델 copilot-claude-sonnet-5.6 · API Usage Billing, 폴더 ~/my-project 가 보이고, 아래쪽에 입력창과 manual mode on 표시가 있다"></a>
+    <figcaption><b class="t">그림 R1. 시작 화면</b> 새 터미널에서 <code>claude</code> 를 실행한 직후입니다. 위쪽에 <b>연결된 모델</b>(<code>copilot-claude-sonnet-5.6</code>)과 폴더가 나옵니다. 맨 아래 <code>manual mode on</code> 은 이 가이드가 auto mode 대신 쓰는 권한 모드입니다(<a href="#trouble">auto mode 가 막힐 때</a>).</figcaption>
+  </figure>
+  <figure class="shot">
+    <a class="zoom" href="assets/from-zero/shots/r02_model.png"><img src="assets/from-zero/shots/r02_model.png" width="1652" height="874" loading="lazy" alt="/model 선택창. Default 행과 copilot-claude-sonnet-5.6(선택됨), copilot-claude-opus-5.6, copilot-claude-haiku-5.5, copilot-gpt-6-luna, copilot-gpt-6.2-sol 등 LiteLLM 에 등록한 이름이 설명 github_copilot/… 와 함께 열 개까지 나오고, 아래에 ↓ 5 more 가 있다"></a>
+    <figcaption><b class="t">그림 R2. <code>/model</code> 선택창</b> LiteLLM 에 등록한 이름이 그대로 나옵니다(오른쪽 설명은 그 이름이 가리키는 Copilot 모델). 이 화면은 모델 14개를 등록한 계정이라 10개 아래에 <code>↓ 5 more</code> 가 나옵니다. <code>s</code> 는 이번 세션만, <code>Enter</code> 는 기본값으로 저장입니다.</figcaption>
+  </figure>
+  <figure class="shot">
+    <a class="zoom" href="assets/from-zero/shots/r03_answer.png"><img src="assets/from-zero/shots/r03_answer.png" width="1654" height="744" loading="lazy" alt="README.md 를 읽고 한 줄로 요약한 다음 ls 명령으로 파일 목록을 보여 달라고 요청한 결과. Read 1 file, listed 1 directory 표시 아래에 요약 한 줄과 ls 결과 app.py, README.md 가 나온다"></a>
+    <figcaption><b class="t">그림 R3. 질문하기</b> 파일 읽기와 명령 실행을 함께 시킨 결과입니다. <code>Read 1 file, listed 1 directory</code> 는 읽기(Read)와 명령 실행(Bash) 도구가 모두 동작했다는 표시입니다.</figcaption>
+  </figure>
+  <div class="note"><b>내 화면이 조금 달라도 괜찮습니다.</b> <b>모델 이름</b>은 LiteLLM 에 등록한 이름대로 나옵니다(STEP 7 의 화면은 STEP 3 에서 만든 짧은 별칭 <code>claude-copilot-sonnet</code>, 위 그림은 버전이 든 이름 <code>copilot-claude-sonnet-5.6</code>). <b>effort 표시</b>(<code>◐ medium</code> · <code>● high</code> 등)는 모델과 Claude Code 설정대로, 폴더 경로 · 터미널 색 · 글꼴은 쓰는 환경대로 나옵니다. effort 는 <code>/effort</code> 로 바꿉니다. 모두 연결에는 영향이 없습니다.</div>
   <details>
     <summary>스크립트 내용을 하나씩 보기 (참고 — 위 블록에 모두 들어 있습니다)</summary>
     <div class="code"><div class="code-head"><b>터미널 · litellm-up — 프록시 켜기</b><button class="copy">복사</button></div><pre><code>cat &gt; ~/litellm/litellm-up &lt;&lt;'SH'
