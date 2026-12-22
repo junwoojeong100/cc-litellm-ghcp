@@ -7,7 +7,7 @@ Claude Code 를 **LiteLLM 프록시 → GitHub Copilot 모델**로 쓰는 방법
 | 가이드 | 대상 | 내용 |
 |---|---|---|
 | [처음부터 따라 하기](https://junwoojeong100.github.io/cc-litellm-ghcp/guide-from-zero.html) | 아무것도 설치돼 있지 않은 macOS | Claude Code 설치 → uv · LiteLLM 설치 → GitHub Copilot 연결 → Claude Code 로 사용. 실제 실행 화면 31장 + 약 5분 녹화 |
-| [설정만으로 Copilot 모델 연결](https://junwoojeong100.github.io/cc-litellm-ghcp/guide-litellm-copilot.html) | 이미 LiteLLM 을 운영 중인 팀 | 내장 `github_copilot/` 연결을 설정만으로 켜고 기존 가상 키 · 비용 집계를 유지. 화면 캡처 16장 + 영상 |
+| [LiteLLM 관리 UI 로 Copilot 모델 연결](https://junwoojeong100.github.io/cc-litellm-ghcp/guide-litellm-copilot.html) | 이미 LiteLLM · Claude Code 를 쓰는 팀 | 내장 `github_copilot/` provider 로 Copilot 의 Claude · GPT · Gemini 를 **관리 UI 에서 등록**하고 Claude Code 의 `/model` 에서 고르는 빠른 시작 + 설정 파일 · 가상 키 · 비용 집계. 화면 캡처 22장 + 영상 |
 
 ## 한 번 만들어 두고 다시 쓰기
 
