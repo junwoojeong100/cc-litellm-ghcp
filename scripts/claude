@@ -1,0 +1,4 @@
+#!/bin/bash
+# claude — 이 파일이 PATH 앞쪽에 있으면 `claude` 가 LiteLLM → GitHub Copilot 으로 연결된 Claude Code 로 실행됩니다.
+# 진짜 Claude Code 는 ~/.local/bin/claude 에 그대로 있습니다 (claude-copilot 이 그 경로를 직접 부릅니다).
+exec "${LITELLM_DIR:-$HOME/litellm}/claude-copilot" "$@"

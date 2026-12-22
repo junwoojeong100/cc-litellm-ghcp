@@ -1,21 +1,49 @@
 #!/bin/bash
 # claude-copilot — Claude Code 를 내 LiteLLM → GitHub Copilot 으로 실행합니다.
 # 프록시가 꺼져 있으면 먼저 켭니다. 추가 인자는 claude 에 그대로 전달됩니다.
+# /model 선택창에는 LiteLLM 에 등록된 모델 이름이 그대로 나옵니다 (config.yaml 이든 관리 UI 든 같습니다).
 DIR="${LITELLM_DIR:-$HOME/litellm}"
-# 버전 · 도움말은 프록시 없이 바로 실행
-case "${1:-}" in --version|-v|--help|-h) exec "${CLAUDE_BIN:-$HOME/.local/bin/claude}" "$@" ;; esac
+BIN="${CLAUDE_BIN:-$HOME/.local/bin/claude}"
+# 이미 다른 계정 · 게이트웨이로 Claude Code 를 쓰고 있다면 설정 폴더를 분리하세요 (아래 줄의 # 를 지웁니다)
+# export CLAUDE_CONFIG_DIR="$HOME/.claude-copilot"
+# 버전 · 도움말 · 관리 명령(update, mcp …)은 프록시 없이 바로 실행
+case "${1:-}" in --version|-v|--help|-h|auth|auto-mode|doctor|gateway|import|install|mcp|plugin|plugins|purge|setup-token|update|upgrade) exec "$BIN" "$@" ;; esac
 "$DIR/litellm-up" >/dev/null || exit 1
 set -a; . "$DIR/.env"; set +a
 
-export ANTHROPIC_BASE_URL="http://127.0.0.1:${LITELLM_PORT:-4000}"
+URL="http://127.0.0.1:${LITELLM_PORT:-4000}"
+export ANTHROPIC_BASE_URL="$URL"
 export ANTHROPIC_AUTH_TOKEN="$LITELLM_MASTER_KEY"
-export ANTHROPIC_MODEL=claude-copilot-sonnet
-export ANTHROPIC_DEFAULT_SONNET_MODEL=claude-copilot-sonnet
-export ANTHROPIC_DEFAULT_OPUS_MODEL=claude-copilot-sonnet
-export ANTHROPIC_DEFAULT_HAIKU_MODEL=claude-copilot-haiku
-export CLAUDE_CODE_MAX_CONTEXT_TOKENS=1000000
-export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
-# 이미 다른 계정 · 게이트웨이로 Claude Code 를 쓰고 있다면 설정 폴더를 분리하세요 (아래 줄의 # 를 지웁니다)
-# export CLAUDE_CONFIG_DIR="$HOME/.claude-copilot"
 
-exec "${CLAUDE_BIN:-$HOME/.local/bin/claude}" --permission-mode default "$@"
+# LiteLLM 에 등록된 이름(/v1/models)과, 그 이름이 가리키는 실제 모델(/model/info)을 읽어 선택창 목록을 만듭니다
+NL=$'\n'
+api() { curl -s -m 5 "$URL$1" -H "Authorization: Bearer $LITELLM_MASTER_KEY"; }
+json() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
+NAMES="$(api '/v1/models?limit=1000' | grep -o '"id": *"[^"]*"' | sed 's/^"id": *"//; s/"$//')"
+UPSTREAM="$(api /model/info | sed "s/{\"model_name\"/\\${NL}{\"model_name\"/g" \
+  | sed -nE 's/^\{"model_name": *"([^"]*)".*"litellm_params": *\{[^}]*"model": *"([^"]*)".*$/\1|\2/p')"
+ROWS=""
+while IFS= read -r N; do
+  [ -n "$N" ] || continue
+  U="$(printf '%s\n' "$UPSTREAM" | awk -F'|' -v n="$N" '$1 == n {print $2; exit}')"
+  ROWS="$ROWS${ROWS:+,}{\"model\":\"$(json "$N")\",\"label\":\"$(json "$N")\",\"description\":\"$(json "${U:-registered in LiteLLM}")\"}"
+done <<< "$NAMES"
+SETTINGS=()
+if [ -n "$ROWS" ]; then
+  printf '{"modelPicker":{"replaceBuiltInOptions":true,"options":[%s]}}\n' "$ROWS" > "$DIR/picker.json"
+  SETTINGS=(--settings "$DIR/picker.json")
+fi
+
+# 기본 모델과 Sonnet · Opus · Haiku 자리는 이름에 sonnet · opus · haiku 가 들어간 것 중 가장 높은 버전으로 정합니다
+pick() { printf '%s\n' "$NAMES" | grep -i -- "$1" | sort -V | tail -1; }
+SONNET="$(pick sonnet)"; OPUS="$(pick opus)"; HAIKU="$(pick haiku)"
+DEFAULT="${SONNET:-$(printf '%s\n' "$NAMES" | head -1)}"
+if [ -n "$DEFAULT" ]; then
+  export ANTHROPIC_MODEL="$DEFAULT" ANTHROPIC_DEFAULT_MODEL="$DEFAULT" ANTHROPIC_DEFAULT_SONNET_MODEL="$DEFAULT"
+  export ANTHROPIC_DEFAULT_OPUS_MODEL="${OPUS:-$DEFAULT}" ANTHROPIC_DEFAULT_HAIKU_MODEL="${HAIKU:-$DEFAULT}"
+fi
+# 입력 한도(Copilot 의 max_prompt_tokens)는 계정 · 모델마다 다릅니다. 쓰는 모델 중 가장 작은 쪽(예: 200K)에 맞춥니다
+export CLAUDE_CODE_MAX_CONTEXT_TOKENS=200000
+export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
+
+exec "$BIN" "${SETTINGS[@]}" --permission-mode default "$@"

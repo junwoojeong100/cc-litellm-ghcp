@@ -196,6 +196,7 @@ footer{margin:50px 0 60px;padding-top:22px;border-top:1px solid var(--line);colo
   <div class="badges">
     <span class="badge g"><b>빈 환경에서 끝까지 실행해 확인</b> · 2026-12-22</span>
     <span class="badge g">기존 Claude Code 2.1.331 이 있는 Mac 에서도 확인</span>
+    <span class="badge g">Copilot 계정 2개 · 모델 14개(Claude · GPT · Gemini) 확인</span>
     <span class="badge">Claude Code <b>2.1.354</b></span>
     <span class="badge">LiteLLM <b>1.113.4</b></span>
     <span class="badge">uv <b>0.14.0</b></span>
@@ -205,7 +206,7 @@ footer{margin:50px 0 60px;padding-top:22px;border-top:1px solid var(--line);colo
   <div class="cta">
     <a class="btn primary" href="#video">▶ 녹화 영상 보기</a>
     <a class="btn" href="#s1">STEP 1 부터 시작</a>
-    <a class="btn" href="guide-litellm-copilot.html">팀 · 운영 구성은 상세 가이드 →</a>
+    <a class="btn" href="guide-litellm-copilot.html">관리 UI 로 등록 · 팀 · 운영 구성은 상세 가이드 →</a>
   </div>
 </header>
 
@@ -258,7 +259,7 @@ footer{margin:50px 0 60px;padding-top:22px;border-top:1px solid var(--line);colo
 <!-- ============================ OVERVIEW ============================ -->
 <section class="sec" id="overview">
   <h2>무엇을 만드나요</h2>
-  <p class="muted">Claude Code 가 <b>내 Mac 의 LiteLLM</b> 에 요청을 보내고, LiteLLM 이 <b>내 GitHub Copilot 계정</b>으로 Copilot 모델(Claude · GPT)을 호출합니다. Anthropic 계정이나 API 키가 필요 없습니다.</p>
+  <p class="muted">Claude Code 가 <b>내 Mac 의 LiteLLM</b> 에 요청을 보내고, LiteLLM 이 <b>내 GitHub Copilot 계정</b>으로 Copilot 모델(Claude · GPT, 계정에 있으면 Gemini 도)을 호출합니다. Anthropic 계정이나 API 키가 필요 없습니다.</p>
   <div class="flow" role="img" aria-label="요청 흐름: Claude Code, LiteLLM, GitHub Copilot, 모델, 응답">
     <div class="box"><b>① Claude Code</b><span>터미널에서 <code>claude</code> 실행<br>Anthropic Messages 형식으로 요청</span></div>
     <div class="box"><b>② LiteLLM 프록시</b><span><code>127.0.0.1:4000</code><br>별칭 → Copilot 모델 연결 · 마스터 키 확인</span></div>
@@ -490,7 +491,7 @@ export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1</code></pre></div>
       <tr><td><code>ANTHROPIC_AUTH_TOKEN</code></td><td>LiteLLM 마스터 키 (요청마다 <code>Authorization: Bearer</code> 로 전송)</td></tr>
       <tr><td><code>ANTHROPIC_MODEL</code></td><td>시작 모델 = Sonnet 별칭</td></tr>
       <tr><td><code>ANTHROPIC_DEFAULT_{SONNET,OPUS,HAIKU}_MODEL</code></td><td>Claude Code 의 Sonnet · Opus · Haiku 선택지를 내 별칭에 연결. Haiku 는 세션 제목 만들기 같은 가벼운 백그라운드 작업에도 쓰입니다.</td></tr>
-      <tr><td><code>CLAUDE_CODE_MAX_CONTEXT_TOKENS</code></td><td>Claude Code 가 모르는 모델 ID 에 붙이는 경고(<code>isn't recognized</code>)를 없애고, 컨텍스트 창(약 100만 토큰)을 알려 줍니다.</td></tr>
+      <tr><td><code>CLAUDE_CODE_MAX_CONTEXT_TOKENS</code></td><td>Claude Code 가 모르는 모델 ID 에 붙이는 경고(<code>isn't recognized</code>)를 없애고 컨텍스트 창 크기를 알려 줍니다. <b>값은 내 계정의 입력 한도 이하</b>여야 합니다. 이 단계의 명령은 녹화한 그대로 <code>1000000</code> 인데, 입력 한도는 계정마다 달라서(확인한 계정 중에는 Claude 가 20만 토큰인 곳이 있었습니다) 한도가 더 작으면 그 값으로 바꾸세요. 모르면 작은 값 <code>200000</code> 이 안전하고, 아래 “다시 쓰기” 스크립트도 200000 을 씁니다. 내 계정의 한도는 <a href="guide-litellm-copilot.html#s3">상세 가이드 STEP 3</a> 의 확인 스크립트가 보여 줍니다.</td></tr>
       <tr><td><code>CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC</code></td><td>업데이트 확인 · 텔레메트리 같은 비필수 통신을 끕니다.</td></tr>
     </tbody></table></div>
   <figure class="shot">
@@ -555,8 +556,8 @@ claude -p --model copilot-gpt "One-line shell command to count files in a folder
   <h2>다음에 다시 쓰려면</h2>
   <p class="muted">STEP 5~7 을 매번 손으로 하지 않도록, 프록시를 켜고 Claude Code 를 한 번에 실행하는 작은 스크립트입니다.</p>
     <div class="card">
-    <b>한 번만 만들어 두면 됩니다.</b> 아래 스크립트 3개를 <code>~/litellm</code> 에 만들고, 어디서든 실행되도록 <code>~/.local/bin</code> 에 링크합니다.
-    이후에는 <code>claude-copilot</code> 한 줄이면 <b>프록시가 꺼져 있을 때 자동으로 켜고</b> Claude Code 를 시작합니다.
+    <b>한 번만 만들어 두면 됩니다.</b> 아래 스크립트 4개를 <code>~/litellm</code> 에 만들고, 어디서든 실행되도록 <code>~/.local/bin</code> 에 링크합니다.
+    이후에는 <code>claude-copilot</code> 한 줄이면 <b>프록시가 꺼져 있을 때 자동으로 켜고</b> Claude Code 를 시작합니다. 대화 중 <code>/model</code> 선택창에는 <b>LiteLLM 에 등록한 모델이 이름 그대로</b> 나옵니다.
   </div>
   <div class="code"><div class="code-head"><b>터미널 · litellm-up — 프록시 켜기</b><button class="copy">복사</button></div><pre><code>cat &gt; ~/litellm/litellm-up &lt;&lt;'SH'
 #!/bin/bash
@@ -603,41 +604,169 @@ else
 fi
 SH</code></pre></div>
 
+  <div class="code"><div class="code-head"><b>터미널 · litellm-check — 계정 · 모델 확인</b><button class="copy">복사</button></div><pre><code>cat &gt; ~/litellm/litellm-check &lt;&lt;'SH'
+#!/bin/bash
+# litellm-check — 지금 Copilot 로그인 계정과, config.yaml 의 모델 별칭을 쓸 수 있는지 확인합니다.
+# 별칭마다 아주 짧은 요청을 Claude Code 와 같은 /v1/messages 로 보내므로, ✓ 이면 claude --model &lt;별칭&gt; 도 됩니다.
+DIR="${LITELLM_DIR:-$HOME/litellm}"
+cd "$DIR" || exit 1
+"$DIR/litellm-up" &gt;/dev/null || exit 1
+set -a; . ./.env; set +a
+URL="http://127.0.0.1:${LITELLM_PORT:-4000}/v1/messages"
+
+# 토큰은 명령줄에 올리지 않고 표준입력(-H @-)으로 넘깁니다
+TOKEN_FILE="${GITHUB_COPILOT_TOKEN_DIR:-$HOME/.config/litellm/github_copilot}/access-token"
+if [ -r "$TOKEN_FILE" ]; then
+  LOGIN="$(printf 'Authorization: token %s\nUser-Agent: litellm-check\n' "$(cat "$TOKEN_FILE")" \
+    | curl -s -m 10 -H @- https://api.github.com/user | grep -o '"login": *"[^"]*"' | head -1 | sed 's/.*: *"//; s/"$//')"
+  echo "Copilot 로그인 계정: ${LOGIN:-확인 불가}"
+fi
+
+ask() {  # $1 = 별칭. 본문 뒤 마지막 줄에 HTTP 코드를 붙여 돌려줍니다
+  curl -s -m 120 -w '\n%{http_code}' "$URL" \
+    -H "Authorization: Bearer $LITELLM_MASTER_KEY" \
+    -H "content-type: application/json" -H "anthropic-version: 2023-06-01" \
+    -d "{\"model\":\"$1\",\"max_tokens\":1000,\"messages\":[{\"role\":\"user\",\"content\":\"Reply with the single word OK\"}]}"
+}
+text_of() { printf '%s' "$1" | grep -o '"text":"[^"]*"' | head -1 | sed 's/^"text":"//; s/"$//'; }
+
+# LiteLLM 에 등록된 모델 이름을 읽어 하나씩 확인합니다 (config.yaml 이든 관리 UI 로 등록했든 같습니다)
+NAMES="$(curl -s -m 10 "http://127.0.0.1:${LITELLM_PORT:-4000}/v1/models?limit=1000" -H "Authorization: Bearer $LITELLM_MASTER_KEY" | grep -o '"id": *"[^"]*"' | sed 's/^"id": *"//; s/"$//')"
+while IFS= read -r NAME; do
+  [ -n "$NAME" ] || continue
+  START=$SECONDS
+  OUT="$(ask "$NAME")"; CODE="${OUT##*$'\n'}"; BODY="${OUT%$'\n'*}"; TEXT="$(text_of "$BODY")"
+  # Gemini 4 는 추론에 토큰을 먼저 써서 max_tokens 가 작으면 답이 빕니다(위에서 1000 으로 넉넉히 줍니다). 그래도 비면 한 번 더 물어봅니다
+  if [ "$CODE" = 200 ] &amp;&amp; [ -z "$TEXT" ]; then
+    OUT="$(ask "$NAME")"; CODE="${OUT##*$'\n'}"; BODY="${OUT%$'\n'*}"; TEXT="$(text_of "$BODY")"
+  fi
+  if [ "$CODE" != 200 ]; then
+    MSG="$(printf '%s' "$BODY" | grep -o '"message":"[^"]*"' | head -1 | sed 's/^"message":"//; s/"$//')"
+    MSG="${MSG%%\\n*}"
+    printf '✗ %-26s HTTP %s  %s\n' "$NAME" "$CODE" "${MSG:0:150}"
+  elif [ -z "$TEXT" ]; then
+    printf '△ %-26s %2ss  호출은 됐지만 응답이 비어 있습니다\n' "$NAME" "$((SECONDS - START))"
+  else
+    printf '✓ %-26s %2ss  %s\n' "$NAME" "$((SECONDS - START))" "$TEXT"
+  fi
+done &lt;&lt;&lt; "$NAMES"
+SH</code></pre></div>
+
   <div class="code"><div class="code-head"><b>터미널 · claude-copilot — Claude Code 실행</b><button class="copy">복사</button></div><pre><code>cat &gt; ~/litellm/claude-copilot &lt;&lt;'SH'
 #!/bin/bash
 # claude-copilot — Claude Code 를 내 LiteLLM → GitHub Copilot 으로 실행합니다.
 # 프록시가 꺼져 있으면 먼저 켭니다. 추가 인자는 claude 에 그대로 전달됩니다.
+# /model 선택창에는 LiteLLM 에 등록된 모델 이름이 그대로 나옵니다 (config.yaml 이든 관리 UI 든 같습니다).
 DIR="${LITELLM_DIR:-$HOME/litellm}"
-# 버전 · 도움말은 프록시 없이 바로 실행
-case "${1:-}" in --version|-v|--help|-h) exec "${CLAUDE_BIN:-$HOME/.local/bin/claude}" "$@" ;; esac
+BIN="${CLAUDE_BIN:-$HOME/.local/bin/claude}"
+# 이미 다른 계정 · 게이트웨이로 Claude Code 를 쓰고 있다면 설정 폴더를 분리하세요 (아래 줄의 # 를 지웁니다)
+# export CLAUDE_CONFIG_DIR="$HOME/.claude-copilot"
+# 버전 · 도움말 · 관리 명령(update, mcp …)은 프록시 없이 바로 실행
+case "${1:-}" in --version|-v|--help|-h|auth|auto-mode|doctor|gateway|import|install|mcp|plugin|plugins|purge|setup-token|update|upgrade) exec "$BIN" "$@" ;; esac
 "$DIR/litellm-up" &gt;/dev/null || exit 1
 set -a; . "$DIR/.env"; set +a
 
-export ANTHROPIC_BASE_URL="http://127.0.0.1:${LITELLM_PORT:-4000}"
+URL="http://127.0.0.1:${LITELLM_PORT:-4000}"
+export ANTHROPIC_BASE_URL="$URL"
 export ANTHROPIC_AUTH_TOKEN="$LITELLM_MASTER_KEY"
-export ANTHROPIC_MODEL=claude-copilot-sonnet
-export ANTHROPIC_DEFAULT_SONNET_MODEL=claude-copilot-sonnet
-export ANTHROPIC_DEFAULT_OPUS_MODEL=claude-copilot-sonnet
-export ANTHROPIC_DEFAULT_HAIKU_MODEL=claude-copilot-haiku
-export CLAUDE_CODE_MAX_CONTEXT_TOKENS=1000000
-export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
-# 이미 다른 계정 · 게이트웨이로 Claude Code 를 쓰고 있다면 설정 폴더를 분리하세요 (아래 줄의 # 를 지웁니다)
-# export CLAUDE_CONFIG_DIR="$HOME/.claude-copilot"
 
-exec "${CLAUDE_BIN:-$HOME/.local/bin/claude}" --permission-mode default "$@"
+# LiteLLM 에 등록된 이름(/v1/models)과, 그 이름이 가리키는 실제 모델(/model/info)을 읽어 선택창 목록을 만듭니다
+NL=$'\n'
+api() { curl -s -m 5 "$URL$1" -H "Authorization: Bearer $LITELLM_MASTER_KEY"; }
+json() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
+NAMES="$(api '/v1/models?limit=1000' | grep -o '"id": *"[^"]*"' | sed 's/^"id": *"//; s/"$//')"
+UPSTREAM="$(api /model/info | sed "s/{\"model_name\"/\\${NL}{\"model_name\"/g" \
+  | sed -nE 's/^\{"model_name": *"([^"]*)".*"litellm_params": *\{[^}]*"model": *"([^"]*)".*$/\1|\2/p')"
+ROWS=""
+while IFS= read -r N; do
+  [ -n "$N" ] || continue
+  U="$(printf '%s\n' "$UPSTREAM" | awk -F'|' -v n="$N" '$1 == n {print $2; exit}')"
+  ROWS="$ROWS${ROWS:+,}{\"model\":\"$(json "$N")\",\"label\":\"$(json "$N")\",\"description\":\"$(json "${U:-registered in LiteLLM}")\"}"
+done &lt;&lt;&lt; "$NAMES"
+SETTINGS=()
+if [ -n "$ROWS" ]; then
+  printf '{"modelPicker":{"replaceBuiltInOptions":true,"options":[%s]}}\n' "$ROWS" &gt; "$DIR/picker.json"
+  SETTINGS=(--settings "$DIR/picker.json")
+fi
+
+# 기본 모델과 Sonnet · Opus · Haiku 자리는 이름에 sonnet · opus · haiku 가 들어간 것 중 가장 높은 버전으로 정합니다
+pick() { printf '%s\n' "$NAMES" | grep -i -- "$1" | sort -V | tail -1; }
+SONNET="$(pick sonnet)"; OPUS="$(pick opus)"; HAIKU="$(pick haiku)"
+DEFAULT="${SONNET:-$(printf '%s\n' "$NAMES" | head -1)}"
+if [ -n "$DEFAULT" ]; then
+  export ANTHROPIC_MODEL="$DEFAULT" ANTHROPIC_DEFAULT_MODEL="$DEFAULT" ANTHROPIC_DEFAULT_SONNET_MODEL="$DEFAULT"
+  export ANTHROPIC_DEFAULT_OPUS_MODEL="${OPUS:-$DEFAULT}" ANTHROPIC_DEFAULT_HAIKU_MODEL="${HAIKU:-$DEFAULT}"
+fi
+# 입력 한도(Copilot 의 max_prompt_tokens)는 계정 · 모델마다 다릅니다. 쓰는 모델 중 가장 작은 쪽(예: 200K)에 맞춥니다
+export CLAUDE_CODE_MAX_CONTEXT_TOKENS=200000
+export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
+
+exec "$BIN" "${SETTINGS[@]}" --permission-mode default "$@"
 SH</code></pre></div>
 
-  <div class="code"><div class="code-head"><b>터미널 · 실행 권한과 링크</b><button class="copy">복사</button></div><pre><code>chmod +x ~/litellm/litellm-up ~/litellm/litellm-down ~/litellm/claude-copilot
+  <div class="code"><div class="code-head"><b>터미널 · 실행 권한과 링크</b><button class="copy">복사</button></div><pre><code>chmod +x ~/litellm/litellm-up ~/litellm/litellm-down ~/litellm/litellm-check ~/litellm/claude-copilot
 mkdir -p ~/.local/bin
 ln -sf ~/litellm/litellm-up ~/.local/bin/litellm-up
 ln -sf ~/litellm/litellm-down ~/.local/bin/litellm-down
+ln -sf ~/litellm/litellm-check ~/.local/bin/litellm-check
 ln -sf ~/litellm/claude-copilot ~/.local/bin/claude-copilot</code></pre></div>
   <div class="tblwrap"><table class="tbl">
     <thead><tr><th>명령</th><th>하는 일</th></tr></thead>
     <tbody>
-      <tr><td><code>claude-copilot</code></td><td>프록시를 (꺼져 있으면) 켜고 Claude Code 실행. 다른 인자는 <code>claude</code> 에 그대로 전달 — 예: <code>claude-copilot -p "한 줄 질문"</code></td></tr>
+      <tr><td><code>claude-copilot</code></td><td>프록시를 (꺼져 있으면) 켜고 Claude Code 실행. 다른 인자는 <code>claude</code> 에 그대로 전달 — 예: <code>claude-copilot -p "한 줄 질문"</code>, <code>claude-copilot --model &lt;등록한 이름&gt;</code>. <code>--version</code> · <code>mcp</code> · <code>update</code> 같은 관리 명령은 프록시를 켜지 않고 바로 실행합니다.</td></tr>
       <tr><td><code>litellm-up</code> · <code>litellm-down</code></td><td>프록시만 켜기 · 끄기. 로그는 <code>~/litellm/litellm.log</code></td></tr>
+      <tr><td><code>litellm-check</code></td><td>지금 로그인된 <b>Copilot 계정</b>과, LiteLLM 에 등록한 모델 이름마다 호출이 되는지 한 줄씩 보여 줍니다. 모델이 안 될 때 가장 먼저 실행하세요.</td></tr>
     </tbody></table></div>
+  <details>
+    <summary><code>/model</code> 선택창 — LiteLLM 에 등록한 모델이 이름 그대로 나옵니다</summary>
+    <p><code>claude-copilot</code> 은 시작할 때마다 LiteLLM 에서 <b>등록된 모델 이름</b>(<code>/v1/models</code>)과 그 이름이 가리키는 <b>실제 모델</b>(<code>/model/info</code>)을 읽어 선택창 목록을 만듭니다. 이름은 등록한 그대로, 설명에는 실제 모델이 나옵니다. 모델을 더하거나 빼면 다음 실행부터 목록이 바뀝니다. <code>config.yaml</code> 에 적은 모델도, LiteLLM 관리 UI(Add Model)로 등록한 모델도 같은 API 로 읽습니다(관리 UI 로 등록한 모델도 같은 API 에 나타나는 것을 LiteLLM 1.113.4 에서 확인했습니다. 화면 캡처는 <a href="guide-litellm-copilot.html#quick">상세 가이드의 빠른 시작</a> 에 있습니다).</p>
+    <ul class="tight">
+      <li><b>이름에 버전을 넣어 등록하세요.</b> 선택창에 보이는 이름은 등록한 이름 그대로입니다. 이 가이드는 <code>copilot-&lt;Copilot 모델 ID&gt;</code> 로 짓습니다(예: <code>copilot-claude-sonnet-5.6</code> · <code>copilot-gpt-6.2-sol</code> · <code>copilot-gemini-4-neon</code>). STEP 3 의 짧은 별칭(<code>claude-copilot-sonnet</code> 등)도 동작하지만 버전은 보이지 않습니다. 이름만 바꾸고 프록시를 다시 시작하세요.</li>
+      <li>기본 모델은 이름에 <code>sonnet</code> 이 들어간 것 중 가장 높은 버전입니다. Opus · Haiku 자리(<code>opus</code> · <code>haiku</code> 가 들어간 이름)도 같은 규칙으로 정하고, 해당하는 이름이 없으면 기본 모델이 대신합니다.</li>
+      <li>목록이 10개를 넘으면 선택창 아래에 <code>↓ 5 more</code> 처럼 나오고, 방향키로 내리면 됩니다. 고른 이름은 <code>claude --model &lt;이름&gt;</code> 에도 그대로 씁니다.</li>
+    </ul>
+    <div class="code"><div class="code-head"><b>실제 화면 — 모델 14개를 등록한 계정</b></div><pre><code>Select model
+  1.  Default (recommended)        Use the default model (currently copilot-claude-sonnet-5.6) · Set by ANTHROPIC_DEFAULT_MODEL
+❯ 2.  copilot-claude-sonnet-5.6 ✔  github_copilot/claude-sonnet-5.6
+  3.  copilot-claude-opus-5.6      github_copilot/claude-opus-5.6
+  4.  copilot-claude-haiku-5.5     github_copilot/claude-haiku-5.5
+  5.  copilot-gpt-6-luna           github_copilot/gpt-6-luna
+  6.  copilot-gpt-6.2-sol          github_copilot/gpt-6.2-sol
+  7.  copilot-gpt-6.1-terra        github_copilot/gpt-6.1-terra
+  8.  copilot-gpt-5.3-codex        github_copilot/gpt-5.3-codex
+  9.  copilot-gpt-5.4-nano         github_copilot/gpt-5.4-nano
+  10. copilot-gemini-4-neon        github_copilot/gemini-4-neon
+  ↓ 5 more</code></pre></div>
+    <p class="small muted">원리: Claude Code 의 <code>modelPicker</code> 설정(v2.1.242 이상)으로 선택창 목록을 지정합니다. 스크립트가 만든 <code>~/litellm/picker.json</code> 을 <code>--settings</code> 로 넘기므로 <code>~/.claude/settings.json</code> 은 건드리지 않습니다. 설정 없이 <code>CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1</code> 만 켜도 등록한 이름이 목록에 더해지지만(Claude Code 2.1.354 에서 확인), Anthropic 의 기본 항목(Opus · Fable · Sonnet · Haiku 와 Anthropic 가격 표기)이 함께 나오고 설명이 모두 <code>From gateway</code> 라서, 게이트웨이에서 쓸 수 없는 <code>Fable</code> 같은 항목이 섞입니다.</p>
+    <div class="tblwrap"><table class="tbl">
+      <thead><tr><th>선택창 항목</th><th>별칭 (<code>--model</code> 에도 사용)</th><th>Copilot 모델</th></tr></thead>
+      <tbody>
+        <tr><td>Claude Sonnet 5.5 (Copilot) · 기본</td><td><code>claude-copilot-sonnet</code></td><td><code>claude-sonnet-5.5</code></td></tr>
+        <tr><td>Claude Haiku 5.5 (Copilot)</td><td><code>claude-copilot-haiku</code></td><td><code>claude-haiku-5.5</code></td></tr>
+        <tr><td>GPT-6 Luna (Copilot)</td><td><code>copilot-gpt</code></td><td><code>gpt-6-luna</code></td></tr>
+        <tr><td>Gemini 4 Neon (Copilot)</td><td><code>copilot-gemini</code></td><td><code>gemini-4-neon</code></td></tr>
+      </tbody></table></div>
+    <p>Gemini 를 쓰려면 <code>~/litellm/config.yaml</code> 의 <code>model_list</code> 에 아래 항목을 더하고 프록시를 다시 시작합니다.</p>
+    <div class="code"><div class="code-head"><b>config.yaml 에 추가</b><button class="copy">복사</button></div><pre><code>  - model_name: copilot-gemini
+    litellm_params:
+      model: github_copilot/gemini-4-neon</code></pre></div>
+    <p><b>Gemini 는 Copilot 계정 · 조직 정책에 있을 때만 호출됩니다.</b> 없는 계정에서는 선택은 되지만 <code>API Error: 400 … The requested model is not supported</code> 가 나옵니다. 이 가이드를 처음 확인한 계정은 그랬고, 두 번째 Copilot Enterprise 계정에서는 <code>gemini-4-carbon</code> · <code>-neon</code> · <code>-hydrogen</code> · <code>gemini-helium</code> 이 모두 호출됐습니다. <code>litellm-check</code> 로 먼저 확인하세요. Gemini 4 는 추론 토큰을 먼저 써서, 직접 호출할 때 <code>max_tokens</code> 가 작으면(50) 응답이 비어 옵니다. 1000 쯤으로 주세요(Claude Code 에서는 영향이 없었습니다).</p>
+  </details>
+  <details>
+    <summary>그냥 <code>claude</code> 만 쳐도 이 구성으로 열리게 하려면</summary>
+    <p><code>~/litellm/bin</code> 에 <code>claude</code> 라는 한 줄짜리 스크립트를 두고, 그 폴더를 PATH <b>맨 앞</b>에 넣습니다. 진짜 Claude Code(<code>~/.local/bin/claude</code>)는 그대로 있고 <code>claude-copilot</code> 이 그 경로를 직접 부르므로 서로 꼬이지 않습니다.</p>
+    <div class="code"><div class="code-head"><b>터미널 · claude — 진입 스크립트</b><button class="copy">복사</button></div><pre><code>mkdir -p ~/litellm/bin
+cat &gt; ~/litellm/bin/claude &lt;&lt;'SH'
+#!/bin/bash
+# claude — 이 파일이 PATH 앞쪽에 있으면 `claude` 가 LiteLLM → GitHub Copilot 으로 연결된 Claude Code 로 실행됩니다.
+# 진짜 Claude Code 는 ~/.local/bin/claude 에 그대로 있습니다 (claude-copilot 이 그 경로를 직접 부릅니다).
+exec "${LITELLM_DIR:-$HOME/litellm}/claude-copilot" "$@"
+SH
+chmod +x ~/litellm/bin/claude</code></pre></div>
+
+    <div class="code"><div class="code-head"><b>터미널 · PATH 맨 앞에 추가 (새 터미널부터 적용)</b><button class="copy">복사</button></div><pre><code>echo 'export PATH="$HOME/litellm/bin:$PATH"' &gt;&gt; ~/.zshrc</code></pre></div>
+    <p class="small muted">확인: 새 터미널에서 <code>type -a claude</code> 를 치면 <code>~/litellm/bin/claude</code> 가 먼저, 그다음 <code>~/.local/bin/claude</code> 가 나와야 합니다. 되돌리려면 위 줄을 <code>~/.zshrc</code> 에서 지우세요. <code>claude update</code> · <code>claude mcp …</code> 는 프록시 없이 진짜 Claude Code 로 바로 실행됩니다.</p>
+  </details>
   <details>
     <summary>이미 다른 게이트웨이로 Claude Code 를 쓰고 있다면 — 기존 설정과 분리</summary>
     <p><code>~/.claude/settings.json</code> 의 <code>env</code> 에 <code>ANTHROPIC_BASE_URL</code> 같은 값이 이미 있으면, 같은 이름의 <b>셸 환경변수보다 설정 파일 값이 우선</b>합니다. 그러면 위 스크립트의 설정이 무시되고 요청이 원래 쓰던 곳으로 갑니다.</p>
@@ -678,6 +807,7 @@ EOF</code></pre></div>
     <li>오른쪽에 <code>/v1/messages</code> 가 있는 모델은 Claude Code 에 바로 쓸 수 있는 Claude 계열입니다. <code>/responses</code> 만 있는 GPT 계열은 LiteLLM 이 변환해 줍니다.</li>
     <li>추가할 때는 <code>config.yaml</code> 의 <code>model_list</code> 에 <code>- model_name: 별칭</code> / <code>litellm_params: model: github_copilot/모델ID</code> 를 더하고, <b>프록시를 다시 시작</b>합니다.</li>
     <li>이 목록은 GitHub 의 <b>내부(비공개) API</b> 를 읽는 것이라 바뀔 수 있습니다. 안 나오면 Copilot 설정에서 모델 사용이 허용돼 있는지 확인하세요.</li>
+    <li><b>Gemini</b> 는 목록에 <code>gemini-…</code> 가 있을 때만 쓸 수 있습니다(<a href="#reuse">다시 쓰기</a>의 “Claude · GPT · Gemini”). 목록에 없는 모델은 <code>400 The requested model is not supported</code>, 종료된 모델은 <code>has been deprecated and is no longer available</code> 로 거절됩니다.</li>
   </ul>
 </section>
 
@@ -693,9 +823,10 @@ EOF</code></pre></div>
       <tr><td>로그의 <code>Uvicorn running on …:포트</code> 가 4000 이 아님</td><td>4000 포트를 다른 프로그램이 쓰고 있어서, LiteLLM 이 <b>오류 없이 임의의 포트로 옮겨 간</b> 것입니다. <code>lsof -nP -iTCP:4000 -sTCP:LISTEN</code> 으로 누가 쓰는지 확인하세요. 4000 을 비우거나, 다른 포트(예: <code>--port 4100</code>)를 정하고 <code>ANTHROPIC_BASE_URL</code> · curl 주소도 같은 포트로 바꾸세요.</td></tr>
       <tr><td>curl 이 <code>401</code></td><td>마스터 키가 다릅니다. 터미널 2 에서 <code>set -a; source ~/litellm/.env; set +a</code> 를 했는지, <code>Authorization: Bearer $LITELLM_MASTER_KEY</code> 헤더가 있는지 확인하세요.</td></tr>
       <tr><td><code>GitHub Copilot device-code login needs a human</code> (400/401)</td><td>토큰 파일이 없거나 경로가 다릅니다. <code>ls -l ~/.config/litellm/github_copilot</code> 로 확인하고 STEP 4 를 다시 하세요. 프록시를 시작하기 <b>전에</b> 로그인해야 합니다.</td></tr>
-      <tr><td>모델 호출이 400 · 404 (<code>model not found</code> 등)</td><td>내 계정에서 쓸 수 없거나 ID 가 다른 모델입니다. <a href="#models">모델 더 추가하기</a> 의 목록으로 확인하세요.</td></tr>
+      <tr><td>모델 호출이 400 · 404 (<code>model not found</code>, <code>The requested model is not supported</code> 등)</td><td>내 계정에서 쓸 수 없거나 ID 가 다른 모델입니다. <code>litellm-check</code> 로 별칭마다 확인하고, <a href="#models">모델 더 추가하기</a> 의 목록과 비교하세요. <code>has been deprecated and is no longer available</code> 는 이미 종료된 모델입니다.</td></tr>
+      <tr><td><code>claude</code> 를 쳤는데 이 구성이 아니라 원래 쓰던 곳으로 연결됨</td><td>PATH 순서 문제입니다. <code>type -a claude</code> 의 첫 줄이 <code>~/litellm/bin/claude</code> 여야 합니다. 아니면 <a href="#reuse">다시 쓰기</a>의 PATH 줄이 <code>~/.zshrc</code> 에 없거나 다른 줄이 그 앞에 있는 것입니다. 이미 열려 있던 터미널은 <b>새로 열어야</b> 바뀝니다.</td></tr>
       <tr><td>Claude Code 가 <code>Auto mode can't check actions in this session</code> 으로 멈춤</td><td>auto mode 가 게이트웨이에서 안 되는 경우입니다(아래 그림). <code>claude --permission-mode default</code> 로 실행하세요.</td></tr>
-      <tr><td>상단에 <code>⚠ Model … isn't recognized · context assumed to be 1m tokens</code></td><td>동작에는 영향 없는 안내입니다. <code>export CLAUDE_CODE_MAX_CONTEXT_TOKENS=1000000</code> 으로 없앨 수 있습니다(Copilot 의 Claude 컨텍스트가 실제로 약 100만 토큰).</td></tr>
+      <tr><td>상단에 <code>⚠ Model … isn't recognized · context assumed to be 1m tokens</code></td><td>동작에는 영향 없는 안내입니다. <code>export CLAUDE_CODE_MAX_CONTEXT_TOKENS=1000000</code> 으로 없앨 수 있습니다. 값은 내 계정의 입력 한도 이하로 정합니다(계정마다 다르고, 확인한 계정 중에는 Claude 가 20만 토큰인 곳도 있었습니다. 모르면 <code>200000</code>).</td></tr>
       <tr><td><code>/status</code> 에 <code>Anthropic base URL</code> 줄이 없거나 다른 주소</td><td>환경변수를 <b>claude 를 실행한 같은 터미널</b>에서 export 했는지 확인하세요. 이미 <code>~/.claude/settings.json</code> 의 <code>env</code> 에 다른 게이트웨이가 있으면 그 값이 우선합니다 → <a href="#reuse">다시 쓰기</a>의 “기존 설정과 분리”.</td></tr>
       <tr><td>첫 응답이 몇 초 걸림</td><td>첫 호출은 Copilot 인증 때문에 몇 초 더 걸릴 수 있습니다. 계속 느리면 터미널 1 의 로그에서 오류를 확인하세요.</td></tr>
     </tbody></table></div>
@@ -715,7 +846,8 @@ uv tool uninstall litellm
 rm -rf ~/litellm ~/.config/litellm
 
 # 한 줄 실행 스크립트(선택)
-rm -f ~/.local/bin/claude-copilot ~/.local/bin/litellm-up ~/.local/bin/litellm-down
+rm -f ~/.local/bin/claude-copilot ~/.local/bin/litellm-up ~/.local/bin/litellm-down ~/.local/bin/litellm-check
+# 다시 쓰기에서 PATH 에 넣은 export PATH="$HOME/litellm/bin:$PATH" 줄은 ~/.zshrc 에서 직접 지웁니다
 
 # Claude Code (네이티브 설치)
 rm -f ~/.local/bin/claude
@@ -741,9 +873,12 @@ rm -rf ~/.local/share/claude
       <tr><td>Copilot 모델</td><td>claude-sonnet-5.5 · claude-haiku-5.5 · gpt-6-luna</td></tr>
       <tr><td>확인한 호출 방식</td><td><code>/v1/models</code> · <code>/v1/messages</code> · <code>/v1/chat/completions</code> · Claude Code 대화(파일 생성 · 명령 실행) · <code>claude -p --model …</code></td></tr>
             <tr><td>두 번째 환경</td><td>이미 <b>Claude Code 2.1.331</b> · uv 0.7.8(Homebrew) · Homebrew 파이썬이 있는 Mac. STEP 1 은 건너뛰고, STEP 2 는 <code>UV_PYTHON_PREFERENCE=only-managed</code> 로 설치(uv 자체 파이썬 3.13.3), STEP 3~8 이 같은 결과로 통과했습니다. 기존 Claude Code 설정은 <code>CLAUDE_CONFIG_DIR</code> 로 분리해 그대로 보존했습니다.</td></tr>
+      <tr><td>Copilot 계정 두 개</td><td>같은 Mac 에서 <b>Copilot Enterprise 좌석 두 개</b>로 확인했습니다. 첫 번째 계정(영상 · 캡처에 쓴 계정)은 Claude · GPT 가 되고 Gemini 4 는 <code>400 The requested model is not supported</code> 였습니다. 두 번째 계정은 채팅 모델 <b>14개</b>(Claude 3 · GPT 5 · Gemini 4 · MAI 2)가 모두 됐습니다. <code>GITHUB_COPILOT_TOKEN_DIR</code> 만 바꿔 계정을 옮겼고 이전 계정의 토큰 폴더는 그대로 남겼습니다.</td></tr>
+      <tr><td>다시 쓰기 구성</td><td>2026-12-22, 같은 Mac 의 Claude Code <b>2.1.354</b> · LiteLLM <b>1.113.4</b>. 새 터미널에서 <code>claude</code> 로 실행해 프록시가 자동으로 켜지는 것, <code>/model</code> 선택창이 LiteLLM 에 등록한 이름 14개(<code>copilot-&lt;모델 ID&gt;</code>)를 그대로 보여 주는 것, 고른 모델로 <code>Read</code> · <code>Bash</code> 도구 호출이 되는 것을 확인했습니다. <b>14개 모델 모두 성공(28/28)</b>했고 <code>litellm-check</code> 도 14개를 모두 OK 로 표시했습니다. 입력 한도가 가장 작은 모델(200K)에 맞춰 <code>CLAUDE_CODE_MAX_CONTEXT_TOKENS=200000</code> 을 설정합니다.</td></tr>
+      <tr><td>관리 UI 로 등록</td><td>LiteLLM 1.113.4 의 관리 UI(Add Model)로 Claude · GPT · Gemini 이름 3개를 등록하고, 가상 키로 Claude Code 2.1.354 에서 질문 · 파일 읽기 · 명령 실행이 모두 성공했습니다(9/9). <code>/model</code> 에도 그 이름이 나왔습니다. 화면 캡처와 영상은 <a href="guide-litellm-copilot.html#quick">상세 가이드의 빠른 시작</a> 에 있습니다.</td></tr>
 
     </tbody></table></div>
-  <p class="small muted">녹화 환경은 패키지를 내려받는 경로(미러)만 달랐고, 화면에 보이는 명령과 출력은 같습니다. 이 가이드의 영상 · 캡처는 같은 실행에서 나왔습니다.</p>
+  <p class="small muted">녹화 환경은 패키지를 내려받는 경로(미러)만 달랐고, 화면에 보이는 명령과 출력은 같습니다. 이 가이드의 영상 · 캡처는 같은 실행에서 나왔습니다. “다시 쓰기” 의 <code>/model</code> 화면(텍스트)과 “확인 환경” 아래쪽 세 행은 그 뒤 같은 Mac 에서 다시 실행한 결과입니다.</p>
 </section>
 
 <section class="sec" id="refs">

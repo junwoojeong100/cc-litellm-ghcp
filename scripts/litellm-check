@@ -1,0 +1,45 @@
+#!/bin/bash
+# litellm-check — 지금 Copilot 로그인 계정과, config.yaml 의 모델 별칭을 쓸 수 있는지 확인합니다.
+# 별칭마다 아주 짧은 요청을 Claude Code 와 같은 /v1/messages 로 보내므로, ✓ 이면 claude --model <별칭> 도 됩니다.
+DIR="${LITELLM_DIR:-$HOME/litellm}"
+cd "$DIR" || exit 1
+"$DIR/litellm-up" >/dev/null || exit 1
+set -a; . ./.env; set +a
+URL="http://127.0.0.1:${LITELLM_PORT:-4000}/v1/messages"
+
+# 토큰은 명령줄에 올리지 않고 표준입력(-H @-)으로 넘깁니다
+TOKEN_FILE="${GITHUB_COPILOT_TOKEN_DIR:-$HOME/.config/litellm/github_copilot}/access-token"
+if [ -r "$TOKEN_FILE" ]; then
+  LOGIN="$(printf 'Authorization: token %s\nUser-Agent: litellm-check\n' "$(cat "$TOKEN_FILE")" \
+    | curl -s -m 10 -H @- https://api.github.com/user | grep -o '"login": *"[^"]*"' | head -1 | sed 's/.*: *"//; s/"$//')"
+  echo "Copilot 로그인 계정: ${LOGIN:-확인 불가}"
+fi
+
+ask() {  # $1 = 별칭. 본문 뒤 마지막 줄에 HTTP 코드를 붙여 돌려줍니다
+  curl -s -m 120 -w '\n%{http_code}' "$URL" \
+    -H "Authorization: Bearer $LITELLM_MASTER_KEY" \
+    -H "content-type: application/json" -H "anthropic-version: 2023-06-01" \
+    -d "{\"model\":\"$1\",\"max_tokens\":1000,\"messages\":[{\"role\":\"user\",\"content\":\"Reply with the single word OK\"}]}"
+}
+text_of() { printf '%s' "$1" | grep -o '"text":"[^"]*"' | head -1 | sed 's/^"text":"//; s/"$//'; }
+
+# LiteLLM 에 등록된 모델 이름을 읽어 하나씩 확인합니다 (config.yaml 이든 관리 UI 로 등록했든 같습니다)
+NAMES="$(curl -s -m 10 "http://127.0.0.1:${LITELLM_PORT:-4000}/v1/models?limit=1000" -H "Authorization: Bearer $LITELLM_MASTER_KEY" | grep -o '"id": *"[^"]*"' | sed 's/^"id": *"//; s/"$//')"
+while IFS= read -r NAME; do
+  [ -n "$NAME" ] || continue
+  START=$SECONDS
+  OUT="$(ask "$NAME")"; CODE="${OUT##*$'\n'}"; BODY="${OUT%$'\n'*}"; TEXT="$(text_of "$BODY")"
+  # Gemini 4 는 추론에 토큰을 먼저 써서 max_tokens 가 작으면 답이 빕니다(위에서 1000 으로 넉넉히 줍니다). 그래도 비면 한 번 더 물어봅니다
+  if [ "$CODE" = 200 ] && [ -z "$TEXT" ]; then
+    OUT="$(ask "$NAME")"; CODE="${OUT##*$'\n'}"; BODY="${OUT%$'\n'*}"; TEXT="$(text_of "$BODY")"
+  fi
+  if [ "$CODE" != 200 ]; then
+    MSG="$(printf '%s' "$BODY" | grep -o '"message":"[^"]*"' | head -1 | sed 's/^"message":"//; s/"$//')"
+    MSG="${MSG%%\\n*}"
+    printf '✗ %-26s HTTP %s  %s\n' "$NAME" "$CODE" "${MSG:0:150}"
+  elif [ -z "$TEXT" ]; then
+    printf '△ %-26s %2ss  호출은 됐지만 응답이 비어 있습니다\n' "$NAME" "$((SECONDS - START))"
+  else
+    printf '✓ %-26s %2ss  %s\n' "$NAME" "$((SECONDS - START))" "$TEXT"
+  fi
+done <<< "$NAMES"

@@ -11,22 +11,25 @@ Claude Code 를 **LiteLLM 프록시 → GitHub Copilot 모델**로 쓰는 방법
 
 ## 한 번 만들어 두고 다시 쓰기
 
-`scripts/` 의 세 스크립트는 "처음부터 따라 하기" 의 *다음에 다시 쓰려면* 단계에서 만드는 것과 같습니다. `~/litellm/` 에 두고 `~/.local/bin/` 에 링크하면 어디서든 쓸 수 있습니다.
+`scripts/` 의 스크립트는 "처음부터 따라 하기" 의 *다음에 다시 쓰려면* 단계에서 만드는 것과 같습니다. `~/litellm/` 에 두고 `~/.local/bin/` 에 링크하면 어디서든 쓸 수 있습니다.
 
 | 명령 | 하는 일 |
 |---|---|
-| `claude-copilot` | 프록시가 꺼져 있으면 켠 뒤 Claude Code 를 실행합니다. 인자는 `claude` 에 그대로 전달됩니다. |
+| `claude-copilot` | 프록시가 꺼져 있으면 켠 뒤 Claude Code 를 실행합니다. LiteLLM 에 등록된 모델 이름(`/v1/models`)으로 `/model` 선택창을 만들어 줍니다. 인자는 `claude` 에 그대로 전달됩니다. |
+| `claude` | (선택) PATH 맨 앞에 두면 그냥 `claude` 만 쳐도 `claude-copilot` 으로 열립니다. 진짜 Claude Code 는 그대로 남습니다. |
 | `litellm-up` · `litellm-down` | 프록시만 켜기 · 끄기. 기본 포트는 4000이며 `~/litellm/.env` 에 `LITELLM_PORT=4100` 처럼 적으면 바뀝니다. |
+| `litellm-check` | 로그인된 Copilot 계정과, 등록한 모델 이름마다 호출이 되는지 한 줄씩 보여 줍니다. |
 
 ## 폴더 구성
 
 ```
 index.html                    # 가이드 목록 (github.io 첫 화면)
 guide-from-zero.html          # 처음부터 따라 하기
-guide-litellm-copilot.html    # 설정만으로 Copilot 모델 연결
-guide-litellm-copilot.mp4     # 위 가이드의 실행 영상
+guide-litellm-copilot.html    # 관리 UI 로 Copilot 모델 연결 (빠른 시작 + 설정 파일 · 가상 키 · 비용 집계)
+guide-litellm-copilot.mp4     # 위 가이드의 전체 실행 영상
+guide-litellm-copilot-ui.mp4  # 위 가이드 빠른 시작의 관리 UI 화면 녹화
 assets/from-zero/             # 처음부터 가이드의 영상 · 포스터 · 화면 캡처(shots/)
-scripts/                      # claude-copilot · litellm-up · litellm-down
+scripts/                      # claude · claude-copilot · litellm-check · litellm-up · litellm-down
 .github/workflows/pages.yml   # main 에 push 하면 GitHub Pages 에 자동 배포
 LICENSE                       # MIT
 ```
