@@ -6,8 +6,8 @@ Claude Code 를 **LiteLLM 프록시 → GitHub Copilot 모델**로 쓰는 방법
 
 | 가이드 | 대상 | 내용 |
 |---|---|---|
-| [처음부터 따라 하기](https://junwoojeong100.github.io/cc-litellm-ghcp/guide-from-zero.html) | 아무것도 설치돼 있지 않은 macOS | Claude Code 설치 → uv · LiteLLM 설치 → GitHub Copilot 연결 → Claude Code 로 사용. 실제 실행 화면 31장 + 약 5분 녹화 |
-| [LiteLLM 관리 UI 로 Copilot 모델 연결](https://junwoojeong100.github.io/cc-litellm-ghcp/guide-litellm-copilot.html) | 이미 LiteLLM · Claude Code 를 쓰는 팀 | 내장 `github_copilot/` provider 로 Copilot 의 Claude · GPT · Gemini 를 **관리 UI 에서 등록**하고 Claude Code 의 `/model` 에서 고르는 빠른 시작 + 설정 파일 · 가상 키 · 비용 집계. 화면 캡처 22장 + 영상 |
+| [처음부터 따라 하기](https://junwoojeong100.github.io/cc-litellm-ghcp/guide-from-zero.html) | 아무것도 설치돼 있지 않은 macOS | Claude Code 설치 → uv · LiteLLM 설치 → GitHub Copilot 연결 → Claude Code 로 사용. 실제 실행 화면 34장 + 약 5분 녹화 |
+| [LiteLLM 관리 UI 로 Copilot 모델 연결](https://junwoojeong100.github.io/cc-litellm-ghcp/guide-litellm-copilot.html) | 이미 LiteLLM · Claude Code 를 쓰는 팀 | 내장 `github_copilot/` provider 로 Copilot 의 Claude · GPT · Gemini 를 **관리 UI 에서 등록**하고 Claude Code 의 `/model` 에서 고르는 빠른 시작 + 설정 파일 · 가상 키 · 비용 집계. 화면 캡처 24장 + 영상 |
 | [Cost center · 모델 정책 반영 가이드](https://junwoojeong100.github.io/cc-litellm-ghcp/guide-copilot-cost-center.html) | Cost center 마다 Azure 구독이 나뉜 GitHub Enterprise (관리자 + 개발자) | 비용이 어느 Cost center · 구독으로 청구되는지, LiteLLM 로그인 고르기, Enterprise 의 Copilot 모델 켜기 · 끄기, 켜 둔 Gemini 4종을 LiteLLM 에 등록해 Claude Code 에서 쓰기. 화면 캡처 9장. 원본: [guide-copilot-cost-center.html](https://github.com/junwoojeong100/cc-litellm-ghcp/blob/main/guide-copilot-cost-center.html) |
 
 ## 한 번 만들어 두고 다시 쓰기
